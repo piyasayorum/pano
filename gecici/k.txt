@@ -1,0 +1,535 @@
+// PiyasaYorum.com — Ziyaretçi Tahminleri: TEK TIKLA KURULUM (sürüm 8)
+// Sürüm 8 — Google Form ile gönderenlerin gördüğü teşekkür sayfasının en üstünde "Siteye dön" bağlantıları var.
+// Sürüm 7 — GOOGLE GİRİŞİ ZORUNLU DEĞİL:
+//   • Formda artık Google hesabıyla giriş istenmez. Ziyaretçi e-posta adresini kendisi yazar (Gmail, Hotmail, Yandex, iCloud… hepsi olur).
+//   • Sahtecilik 4 haneli PIN ile önlenir: Bir rumuzu ilk kullanan kişi PIN'ini belirler. Aynı rumuzla sonraki her gönderide
+//     aynı PIN yazılmalıdır; PIN'i bilmeyen o rumuzu kullanamaz (gönderisi "Reddedilenler" sekmesine düşer).
+//   • Eski (Google girişli) katılımcılar: rumuzları korunur. İlk PIN'li gönderilerinde eski e-posta adreslerini yazmaları yeterli;
+//     o andan sonra rumuzları PIN'e bağlanır.
+//   • Site (v321 ve sonrası) kendi içindeki şık tahmin formunu kullanır; cevaplar arka planda bu Google Form'a gider.
+//     Bunun için bu kod, formun gönderim adresini ve alan kimliklerini ana tablodaki "FormAyar" sekmesine yazar.
+//   • Yönetici rumuzu için isterseniz aşağıdaki YONETICI_PIN satırına 4 haneli bir PIN yazın.
+// Sürüm 6 — Formun en üstündeki hareketli afiş formunuzda duruyor (bu sürüm afişe dokunmaz).
+// Sürüm 5 — GÜVENLİK: rumuz kuralları (3–24 karakter, harf/rakam/boşluk/. _ -), benzer harf oyunları (I/l, 0/O) aynı sayılır,
+//   ayrılmış isimler, küfür/hakaret kara listesi ("KaraListe" sekmesi), konuk yorumlarda bağlantı/e-posta/telefon yasağı,
+//   reddedilenler "Reddedilenler" sekmesinde, rumuz sahipleri "Rumuzlar" sekmesinde.
+// Sürüm 4: Konuk yorum (Ayın Analisti'nin yorumu sitede yayınlanır). Sürüm 3: Haftalık + bu ay sonu + gelecek ay sonu bölümleri.
+//
+// NASIL GÜNCELLENİR:
+// 1) script.google.com > formu kurduğunuz proje.
+// 2) İçindeki her şeyi silip bu kodun tamamını yapıştırın, disket simgesiyle kaydedin.
+// 3) İşlev listesinde "kurulum" seçili olsun > Çalıştır. İzin isterse onaylayın.
+//    YENİ FORM AÇILMAZ: mevcut formunuz güncellenir; form bağlantısı ve şimdiye kadarki cevaplar aynen kalır.
+// 4) "Yürütme günlüğü"nde "FormAyar yazıldı" ve FORM BAĞLANTISI yazar.
+//
+// İstenmeyen bir rumuzu yayından kaldırmak için: gizli tabloda "Engel" sekmesinin A sütununa rumuzu (veya e-postayı) yazın.
+
+const ANA_TABLO_ID = "1NNWuWoloRnfT0Cb15yoi-6WQwolKv03jHlMxRFu1UnY"; // sitenin okuduğu ana tablo — değiştirmeyin
+const HEDEF_SEKME = "Ziyaretci";
+const HEDEF_SEKME_AYLIK = "ZiyaretciAylik";
+const HEDEF_SEKME_YORUM = "ZiyaretciYorum";
+const AYAR_SEKME = "FormAyar"; // sürüm 7: site içi formun ayarları
+const KONUK_SORU = "Konuk yorum (isteğe bağlı)";
+const EPOSTA_SORU = "E-posta";
+const PIN_SORU = "PIN (4 haneli gizli kod)";
+const KONUK_AYLAR = 3;
+const SAAT_DILIMI = "Europe/Istanbul";
+const BU_AY_SON_GUN = 10;
+
+/* ---------- güvenlik ayarları ---------- */
+const YONETICI_RUMUZ = "Spatalingo";
+const YONETICI_PIN = ""; // ör. "4821" — boşsa yönetici rumuzu yalnızca betiği kuran hesabın e-postası yazılarak kullanılabilir
+const YONETICI_EPOSTA = ""; // boş bırakın: betiği kuran Google hesabının e-postası kullanılır
+const EMOJI = { ndx: "📈", gold: "🪙", us10y: "🏛️", dxy: "💵", btc: "₿", oil: "🛢️" };
+const TESEKKUR = "🎉💰 Tahminin alındı, bol şans! 🪙💵\n\n🔙 SİTEYE DÖNMEK İÇİN DOKUNUN:\n👉 https://piyasayorum.com/cep  (telefon)\n👉 https://piyasayorum.com/piyasa-durumu  (tam sürüm)\n\nCuma kapanışında puanın hesaplanır ve Tahmin Ligi'ndeki yerini piyasayorum.com/piyasa-durumu sayfasında görürsün. Tahminin kapanışa ne kadar yakınsa o kadar puan; bir enstrümanda ustalaşanlara 🔮 Nasdaq Kâhini, 🪙 Altın Ustası, 🤫 Tahvil Fısıldayıcısı gibi unvanlar! Haftaya yine bekleriz 🚀";
+const AYRILMIS = ["piyasayorum", "piyasa yorum", "yonetici", "yönetici", "admin", "administrator", "moderator", "moderatör", "sistem", "resmi", "destek", "support"];
+const RUMUZ_DESEN = /^[A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû0-9 ._-]{3,24}$/;
+const KARA_KOK = ["orospu", "siktir", "sikerim", "sikeyim", "siktig", "sikis", "sikik", "yarak", "dalyarak", "amcik", "aminakoy", "aminako", "aminisik", "aminak",
+  "ananisik", "ananizi", "anasini", "kahpe", "pezeveng", "pezevenk", "gavat", "ibne", "serefsiz", "yavsak", "kaltak", "fahise", "godos", "gerizekali",
+  "fuck", "shit", "bitch", "cunt", "whore", "niger", "niga", "fagot", "pusy", "asshole", "motherf"];
+const KARA_KELIME = ["amk", "aq", "amq", "sik", "pic", "oc", "got", "mk", "pust", "ass", "dick", "sg", "siktr"];
+
+function katla_(t) {
+  return String(t || "").toLocaleLowerCase("tr").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/ı/g, "i").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
+    .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/@/g, "a").replace(/\$/g, "s");
+}
+const tekrarSil_ = t => t.replace(/(.)\1+/g, "$1");
+function karaListe_(ekler) {
+  const kok = KARA_KOK.concat(ekler).map(w => tekrarSil_(katla_(w).replace(/[^a-z]/g, ""))).filter(w => w.length >= 3);
+  const kel = new Set(KARA_KELIME.concat(ekler).map(w => tekrarSil_(katla_(w).replace(/[^a-z]/g, ""))).filter(Boolean));
+  return metin => {
+    const k = katla_(metin);
+    const butun = tekrarSil_(k.replace(/[^a-z]/g, ""));
+    if (kok.some(w => butun.indexOf(w) >= 0)) return true;
+    if (/(^|[^a-zçğıöşü])göt([^a-zçğıöşü]|$)/i.test(String(metin).toLocaleLowerCase("tr"))) return true;
+    return k.split(/[^a-z]+/).map(tekrarSil_).some(w => w !== "got" && kel.has(w));
+  };
+}
+function rumuzAnahtari_(r) { return tekrarSil_(katla_(r).replace(/l/g, "i").replace(/[^a-z]/g, "")); }
+function rumuzTemizle_(r) {
+  return String(r || "").normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, "")
+    .replace(/\s+/g, " ").trim().replace(/^[ ._=+@-]+/, "").slice(0, 24).trim();
+}
+function yorumTemizle_(t) {
+  return String(t || "").normalize("NFC").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, "")
+    .replace(/<[^>]*>/g, " ").replace(/[<>{}`\\]/g, "").replace(/\s+/g, " ").trim().replace(/^[=+@-]+/, "").slice(0, 500);
+}
+function pinOku_(v) { const p = String(v || "").replace(/\D/g, ""); return p.length === 4 ? p : ""; }
+
+const SORULAR = [
+  ["ndx", "Nasdaq 100 — Cuma kapanışı hedefin", "Tahmin etmek istemiyorsanız boş bırakın"],
+  ["gold", "Ons Altın — Cuma kapanışı hedefin", "Boş bırakabilirsiniz"],
+  ["us10y", "ABD 10Y Tahvil faizi — Cuma hedefin (%)", "Boş bırakabilirsiniz"],
+  ["dxy", "Dolar Endeksi — Cuma kapanışı hedefin", "Boş bırakabilirsiniz"],
+  ["btc", "Bitcoin — Cuma kapanışı hedefin (USD)", "Boş bırakabilirsiniz"],
+  ["oil", "Ham Petrol — Cuma kapanışı hedefin (USD)", "Boş bırakabilirsiniz"]
+];
+const KISA_AD = { ndx: "Nasdaq 100", gold: "Ons Altın", us10y: "ABD 10Y Tahvil faizi", dxy: "Dolar Endeksi", btc: "Bitcoin", oil: "Ham Petrol" };
+const BIRIM = { ndx: "", gold: "", us10y: " (%)", dxy: "", btc: " (USD)", oil: " (USD)" };
+function ayBaslik_(id, hangi) { return KISA_AD[id] + " — " + (hangi === "bu" ? "Bu ay sonu" : "Gelecek ay sonu") + " hedefin" + BIRIM[id]; }
+const BOLUM_BU = "Bu ay sonu kapanışı";
+const BOLUM_GELECEK = "Gelecek ay sonu kapanışı";
+const ONAY_METNI = "E-posta adresimin yalnızca katılım doğrulaması ve kazananlarla iletişim için saklanacağını, sitede yalnızca rumuzumun, tahminlerimin ve (Ayın Analisti seçilirsem) konuk yorumumun yayınlanacağını kabul ediyorum. Tahminler yatırım tavsiyesi değildir.";
+const AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+function kurulum() {
+  const props = PropertiesService.getScriptProperties();
+  let form, ss;
+  if (props.getProperty("FORM_ID")) {
+    form = FormApp.openById(props.getProperty("FORM_ID"));
+    ss = SpreadsheetApp.openById(props.getProperty("CEVAP_ID"));
+  } else {
+    form = FormApp.create("PiyasaYorum — Tahminin");
+    form.setLimitOneResponsePerUser(false);
+    form.setShowLinkToRespondAgain(true);
+    form.addTextItem().setTitle("Rumuz").setRequired(true);
+    SORULAR.forEach(q => form.addTextItem().setTitle(q[1]).setHelpText(q[2]).setRequired(false));
+    form.addCheckboxItem().setTitle("Onay").setChoiceValues([ONAY_METNI]).setRequired(true);
+    ss = SpreadsheetApp.create("PiyasaYorum — Ziyaretçi Tahmin Cevapları (GİZLİ, paylaşmayın)");
+    form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+    props.setProperties({ FORM_ID: form.getId(), CEVAP_ID: ss.getId() });
+  }
+  formuTamamla_(form);
+
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger("aktar").forForm(form).onFormSubmit().create();
+  ScriptApp.newTrigger("saatlik").timeBased().everyHours(1).create();
+  SpreadsheetApp.flush();
+  aktar();
+  sonKapanislariYaz();
+  formAyarYaz_(form);
+
+  let link = form.getPublishedUrl();
+  try { link = form.shortenFormUrl(link); } catch (e) {}
+  Logger.log("Sürüm 8 kuruldu. FORM BAĞLANTISI: " + link);
+  Logger.log("Formu düzenlemek için: " + form.getEditUrl());
+  Logger.log("Gizli cevap tablosu: " + ss.getUrl());
+}
+
+function formuTamamla_(form) {
+  // Sürüm 7: Google girişi kapatılır, e-posta formda elle yazılır
+  try { form.setEmailCollectionType(FormApp.EmailCollectionType.DO_NOT_COLLECT); }
+  catch (e) { try { form.setCollectEmail(false); } catch (e2) {} }
+  try { form.setRequireLogin(false); } catch (e) {}
+  form.setAcceptingResponses(true);
+  form.setTitle("PiyasaYorum — Tahminin");
+  form.setConfirmationMessage(TESEKKUR);
+  form.setDescription(
+    "🎯 Piyasayı bizden iyi mi okuyorsunuz? Tahmininizi yazın, puan toplayın, ligde yükselin! 🏆\n" +
+    "📈 Nasdaq · 🪙 Altın · 🏛️ Tahvil · 💵 Dolar · ₿ Bitcoin · 🛢️ Petrol — istediğiniz kadarını doldurun, diğerlerini boş bırakın.\n\n" +
+    "Google hesabı gerekmez. Rumuzunuzu, e-postanızı ve kendi belirlediğiniz 4 haneli PIN'i yazmanız yeterli.\n" +
+    "Üç bölüm var: 1) Gelecek hafta Cuma kapanışı  2) Bu ay sonu kapanışı  3) Gelecek ay sonu kapanışı\n\n" +
+    "• Haftalık: Pazar 23:59'a (TSİ) kadar gönderilenler o hafta için geçerlidir; sonra gelenler bir sonraki haftaya sayılır.\n" +
+    "• Bu ay sonu: ayın " + BU_AY_SON_GUN + "'una kadar kabul edilir. Gelecek ay sonu: her zaman açık.\n" +
+    "• Aynı dönem için yeniden gönderirseniz son gönderiniz geçerli olur.\n" +
+    "• En isabetli tahminler rumuzlarıyla sitede ilan edilir. Yatırım tavsiyesi değildir.");
+  const basliklar = form.getItems().map(it => it.getTitle());
+  const varMi = t => basliklar.indexOf(t) >= 0;
+  if (!varMi(BOLUM_BU)) {
+    form.addPageBreakItem().setTitle(BOLUM_BU);
+    SORULAR.forEach(q => form.addTextItem().setTitle(ayBaslik_(q[0], "bu")).setHelpText("Boş bırakabilirsiniz").setRequired(false));
+  }
+  if (!varMi(BOLUM_GELECEK)) {
+    form.addPageBreakItem().setTitle(BOLUM_GELECEK);
+    SORULAR.forEach(q => form.addTextItem().setTitle(ayBaslik_(q[0], "gelecek")).setHelpText("Boş bırakabilirsiniz").setRequired(false));
+  }
+  const rz = form.getItems().find(it => /^rumuz/i.test(it.getTitle()));
+  if (rz) {
+    try {
+      rz.asTextItem().setHelpText("Sitede bu isimle görünürsünüz. 3–24 karakter; yalnızca harf, rakam, boşluk ve . _ - kullanılabilir. Rumuz ilk kullananın PIN'ine bağlanır; başkası aynı rumuzu kullanamaz. Hakaret içeren rumuzlar kabul edilmez.")
+        .setValidation(FormApp.createTextValidation().requireTextMatchesPattern(RUMUZ_DESEN.source)
+          .setHelpText("Rumuz 3–24 karakter olmalı; yalnızca harf, rakam, boşluk ve . _ - kullanılabilir.").build());
+    } catch (e) { Logger.log("Rumuz kuralı eklenemedi: " + e); }
+  }
+  // Sürüm 7: E-posta ve PIN soruları (Rumuz'un hemen altında)
+  let ep = form.getItems().find(it => it.getTitle() === EPOSTA_SORU);
+  if (!ep) {
+    ep = form.addTextItem().setTitle(EPOSTA_SORU).setRequired(true)
+      .setHelpText("Herhangi bir e-posta olur (Gmail, Hotmail, Yandex, iCloud…). Sitede görünmez; yalnızca kazananlarla iletişim için.")
+      .setValidation(FormApp.createTextValidation().requireTextIsEmail().setHelpText("Geçerli bir e-posta adresi yazın.").build());
+  }
+  let pn = form.getItems().find(it => it.getTitle() === PIN_SORU);
+  if (!pn) {
+    pn = form.addTextItem().setTitle(PIN_SORU).setRequired(true)
+      .setHelpText("İlk tahmininizde 4 rakamlı bir kod belirleyin ve unutmayın. Sonraki haftalarda aynı rumuzla aynı PIN'i yazın; böylece rumuzunuzu kimse kullanamaz.")
+      .setValidation(FormApp.createTextValidation().requireTextMatchesPattern("^[0-9]{4}$").setHelpText("PIN tam 4 rakam olmalı (ör. 4821).").build());
+  }
+  if (rz) {
+    try { form.moveItem(ep, rz.getIndex() + 1); } catch (e) {}
+    try { form.moveItem(pn, form.getItems().find(it => it.getTitle() === EPOSTA_SORU).getIndex() + 1); } catch (e) {}
+  }
+  if (!varMi(KONUK_SORU)) {
+    form.addParagraphTextItem().setTitle(KONUK_SORU)
+      .setHelpText("Ayın Analisti (ayın en çok puan toplayanı) seçilirseniz bu yorumunuz bir sonraki ay sitemizde rumuzunuzla yayınlanır. En fazla 500 karakter. Reklam, bağlantı ve hakaret içeren yorumlar yayınlanmaz.")
+      .setRequired(false)
+      .setValidation(FormApp.createParagraphTextValidation().requireTextLengthLessThanOrEqualTo(500).build());
+  }
+  const items = form.getItems();
+  const onay = items.find(it => it.getTitle() === "Onay");
+  if (onay) {
+    try { onay.asCheckboxItem().setChoiceValues([ONAY_METNI]); } catch (e) {}
+    if (onay.getIndex() !== items.length - 1) form.moveItem(onay, items.length - 1);
+  }
+}
+
+// Sürüm 7: Sitenin kendi formu cevapları bu Google Form'a gönderir. Gönderim adresi ve alan kimlikleri "FormAyar" sekmesine yazılır.
+function formAyarYaz_(form) {
+  const items = form.getItems();
+  const resp = form.createResponse();
+  const deger = {}; // gönderilen örnek değer -> başlık
+  let n = 1000, sayfa = 0;
+  items.forEach(it => {
+    const tp = it.getType(), baslik = it.getTitle();
+    try {
+      if (tp === FormApp.ItemType.PAGE_BREAK) { sayfa++; return; }
+      if (tp === FormApp.ItemType.TEXT) {
+        n++;
+        const v = baslik === EPOSTA_SORU ? "e" + n + "@ornek.com" : String(n);
+        deger[v] = baslik; resp.withItemResponse(it.asTextItem().createResponse(v));
+      } else if (tp === FormApp.ItemType.PARAGRAPH_TEXT) {
+        n++; deger[String(n)] = baslik; resp.withItemResponse(it.asParagraphTextItem().createResponse(String(n)));
+      } else if (tp === FormApp.ItemType.CHECKBOX) {
+        const ch = it.asCheckboxItem().getChoices().map(c => c.getValue());
+        if (ch.length) { deger[ch[0]] = baslik; resp.withItemResponse(it.asCheckboxItem().createResponse([ch[0]])); }
+      }
+    } catch (e) { Logger.log("Alan atlandı: " + baslik + " — " + e); }
+  });
+  const url = resp.toPrefilledUrl();
+  const kimlik = {}; // başlık -> entry.N
+  (url.split("?")[1] || "").split("&").forEach(p => {
+    const kv = p.split("="); if (!/^entry\.\d+$/.test(kv[0])) return;
+    const v = decodeURIComponent((kv[1] || "").replace(/\+/g, " "));
+    if (deger[v]) kimlik[deger[v]] = kv[0];
+  });
+  const satir = [["Anahtar", "Değer"]];
+  satir.push(["action", form.getPublishedUrl().replace(/\/viewform.*$/, "/formResponse")]);
+  satir.push(["pageHistory", Array.from({ length: sayfa + 1 }, (_, i) => i).join(",")]);
+  satir.push(["rumuz", kimlik[items.find(it => /^rumuz/i.test(it.getTitle())).getTitle()] || ""]);
+  satir.push(["eposta", kimlik[EPOSTA_SORU] || ""]);
+  satir.push(["pin", kimlik[PIN_SORU] || ""]);
+  SORULAR.forEach(q => {
+    satir.push(["h_" + q[0], kimlik[q[1]] || ""]);
+    satir.push(["b_" + q[0], kimlik[ayBaslik_(q[0], "bu")] || ""]);
+    satir.push(["g_" + q[0], kimlik[ayBaslik_(q[0], "gelecek")] || ""]);
+  });
+  satir.push(["konuk", kimlik[KONUK_SORU] || ""]);
+  satir.push(["onay", kimlik["Onay"] || ""]);
+  satir.push(["onay_metin", ONAY_METNI]);
+  satir.push(["bu_ay_son_gun", String(BU_AY_SON_GUN)]);
+  const ana = SpreadsheetApp.openById(ANA_TABLO_ID);
+  const sh = ana.getSheetByName(AYAR_SEKME) || ana.insertSheet(AYAR_SEKME);
+  sh.clearContents();
+  const rg = sh.getRange(1, 1, satir.length, 2);
+  rg.setNumberFormat("@");
+  rg.setValues(satir);
+  const eksik = satir.filter(r => !r[1]).map(r => r[0]);
+  Logger.log("FormAyar yazıldı (" + (satir.length - 1) + " satır)" + (eksik.length ? " — EKSİK: " + eksik.join(", ") : ""));
+}
+
+function sayi_(v) {
+  if (typeof v === "number") return v > 0 ? v : null;
+  let t = String(v || "").trim().replace(/\s/g, "").replace(/[^\d.,]/g, "");
+  if (!t) return null;
+  if (t.indexOf(",") >= 0 && t.indexOf(".") >= 0) {
+    t = t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  } else if (t.indexOf(",") >= 0) {
+    t = (t.match(/,/g).length > 1) ? t.replace(/,/g, "") : t.replace(",", ".");
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(t)) {
+    t = t.replace(/\./g, "");
+  }
+  const n = parseFloat(t);
+  return isNaN(n) || n <= 0 ? null : n;
+}
+function haftaAnahtari_(t) {
+  const ymd = Utilities.formatDate(t, SAAT_DILIMI, "yyyy-MM-dd");
+  const gun = Number(Utilities.formatDate(t, SAAT_DILIMI, "u"));
+  const d = new Date(ymd + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + (8 - gun));
+  return Utilities.formatDate(d, "UTC", "yyyy-MM-dd");
+}
+function aylar_(t) {
+  const y = Number(Utilities.formatDate(t, SAAT_DILIMI, "yyyy"));
+  const m = Number(Utilities.formatDate(t, SAAT_DILIMI, "M"));
+  const gun = Number(Utilities.formatDate(t, SAAT_DILIMI, "d"));
+  const pad = n => ("0" + n).slice(-2);
+  const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+  return { bu: y + "-" + pad(m), gelecek: ny + "-" + pad(nm), buGecerli: gun <= BU_AY_SON_GUN };
+}
+
+function saatlik() {
+  aktar();
+  sonKapanislariYaz();
+}
+
+function aktar() {
+  const props = PropertiesService.getScriptProperties();
+  const ss = SpreadsheetApp.openById(props.getProperty("CEVAP_ID"));
+  const sh = ss.getSheets().find(s => { try { return !!s.getFormUrl(); } catch (e) { return false; } }) || ss.getSheets()[0];
+  const data = sh.getDataRange().getValues();
+  const basliklar = (data[0] || []).map(h => String(h).trim());
+  const iZaman = Math.max(0, basliklar.findIndex(h => /zaman|timestamp/i.test(h)));
+  // Eski Google girişli cevaplarda "E-posta adresi", yenilerde "E-posta" sütunu dolar: ikisine de bakılır
+  const iEpostalar = basliklar.map((h, i) => /e-?posta|email/i.test(h) ? i : -1).filter(i => i >= 0);
+  const iPin = basliklar.findIndex(h => /^pin/i.test(h));
+  const iRumuz = basliklar.findIndex(h => /^rumuz/i.test(h));
+  const iHafta = SORULAR.map(q => basliklar.indexOf(q[1]));
+  const iBu = SORULAR.map(q => basliklar.indexOf(ayBaslik_(q[0], "bu")));
+  const iGel = SORULAR.map(q => basliklar.indexOf(ayBaslik_(q[0], "gelecek")));
+  const iKonuk = basliklar.indexOf(KONUK_SORU);
+  const yorumlar = {};
+  const sinir = new Date(Date.now() - KONUK_AYLAR * 31 * 86400000);
+
+  const engel = new Set();
+  const eng = ss.getSheetByName("Engel");
+  if (eng) eng.getRange(1, 1, Math.max(eng.getLastRow(), 1), 1).getValues().forEach(r => { const x = String(r[0] || "").trim().toLowerCase(); if (x) engel.add(x); });
+  const kl = ss.getSheetByName("KaraListe") || ss.insertSheet("KaraListe");
+  if (kl.getLastRow() === 0) kl.getRange(1, 1, 2, 1).setValues([["Engellenecek kelimeler (her satıra bir tane; rumuzda varsa gönderi reddedilir, yorumda varsa yorum yayınlanmaz)"], [""]]);
+  const ekKelime = kl.getRange(1, 1, Math.max(kl.getLastRow(), 1), 1).getValues().slice(1).map(r => String(r[0] || "").trim()).filter(Boolean);
+  const kotu = karaListe_(ekKelime);
+  let yonEposta = (YONETICI_EPOSTA || "").trim().toLowerCase();
+  if (!yonEposta) { try { yonEposta = String(Session.getEffectiveUser().getEmail() || "").toLowerCase(); } catch (e) {} }
+  const yonAnahtar = rumuzAnahtari_(YONETICI_RUMUZ);
+  const ayrilmis = new Set(AYRILMIS.map(rumuzAnahtari_));
+  const sahip = {};      // rumuz anahtarı -> { eposta, pin, rumuz, t }
+  const kisiRumuz = {};  // (eski, PIN'siz gönderiler) e-posta -> ilk rumuzu
+  sahip[yonAnahtar] = { eposta: yonEposta, pin: pinOku_(YONETICI_PIN), rumuz: YONETICI_RUMUZ, t: null };
+  if (yonEposta) kisiRumuz[yonEposta] = YONETICI_RUMUZ;
+  const red = [["Zaman", "E-posta", "Yazılan rumuz", "Sebep"]];
+  const reddet = (t, e, rz, neden) => red.push([Utilities.formatDate(t, SAAT_DILIMI, "yyyy-MM-dd HH:mm"), e, String(rz).slice(0, 40), neden]);
+  const rumuzUygun = (t, eposta, ham, rumuz, anahtar) => {
+    if (!RUMUZ_DESEN.test(rumuz)) { reddet(t, eposta, ham, "Rumuzda izin verilmeyen karakter veya uzunluk"); return false; }
+    if (anahtar.length < 3) { reddet(t, eposta, ham, "Rumuz çok kısa"); return false; }
+    if (kotu(rumuz)) { reddet(t, eposta, ham, "Kara listedeki kelime"); return false; }
+    if (anahtar !== yonAnahtar && (ayrilmis.has(anahtar) || AYRILMIS.some(a => anahtar.indexOf(rumuzAnahtari_(a)) >= 0))) { reddet(t, eposta, ham, "Ayrılmış isim"); return false; }
+    return true;
+  };
+
+  const haftalik = {}, aylik = {};
+  const koy = (harita, donem, kisi, rumuz, hedefler, t) => {
+    if (hedefler.every(v => v === null)) return;
+    const k = donem + "|" + kisi;
+    if (!harita[k] || harita[k].t <= t) harita[k] = { donem, rumuz, hedefler, t };
+  };
+  const satirlar = data.slice(1).map(r => ({ r, t: r[iZaman] instanceof Date ? r[iZaman] : new Date(r[iZaman]) }))
+    .filter(o => !isNaN(o.t)).sort((a, b) => a.t - b.t);
+  if (iRumuz >= 0) satirlar.forEach(({ r, t }) => {
+    const ham = String(r[iRumuz] || "");
+    let rumuz = rumuzTemizle_(ham);
+    let eposta = "";
+    iEpostalar.forEach(i => { if (!eposta) eposta = String(r[i] || "").trim().toLowerCase(); });
+    const pin = iPin >= 0 ? pinOku_(r[iPin]) : "";
+    if (!eposta) { reddet(t, "", ham, "E-posta yok"); return; }
+    if (engel.has(eposta) || engel.has(rumuz.toLowerCase())) { reddet(t, eposta, ham, "Engel listesinde"); return; }
+    let anahtar;
+    if (pin) {
+      // Sürüm 7: PIN'li gönderi. Rumuz, ilk kullananın PIN'ine bağlanır.
+      anahtar = rumuzAnahtari_(rumuz);
+      if (!rumuzUygun(t, eposta, ham, rumuz, anahtar)) return;
+      const o = sahip[anahtar];
+      if (!o) sahip[anahtar] = { eposta, pin, rumuz, t };
+      else if (o.pin) { if (o.pin !== pin) { reddet(t, eposta, ham, "PIN yanlış (rumuz başka birine ait olabilir)"); return; } }
+      else if (o.eposta === eposta) o.pin = pin; // eski katılımcı: ilk PIN'li gönderide rumuzu PIN'e bağlanır
+      else { reddet(t, eposta, ham, "Rumuz başka bir kişiye ait"); return; }
+      rumuz = sahip[anahtar].rumuz;
+    } else {
+      // Eski (Google girişli, PIN'siz) gönderi: rumuz e-postaya bağlıdır
+      if (kisiRumuz[eposta]) { rumuz = kisiRumuz[eposta]; anahtar = rumuzAnahtari_(rumuz); }
+      else {
+        anahtar = rumuzAnahtari_(rumuz);
+        if (!rumuzUygun(t, eposta, ham, rumuz, anahtar)) return;
+        if (sahip[anahtar] && sahip[anahtar].eposta !== eposta) { reddet(t, eposta, ham, "Rumuz başka bir kişiye ait"); return; }
+        if (!sahip[anahtar]) sahip[anahtar] = { eposta, pin: "", rumuz, t };
+        rumuz = sahip[anahtar].rumuz;
+        kisiRumuz[eposta] = rumuz;
+      }
+    }
+    if (engel.has(rumuz.toLowerCase())) { reddet(t, eposta, ham, "Engel listesinde"); return; }
+    const kisi = "r:" + anahtar;
+    const oku = idx => idx.map(i => { const v = i < 0 ? null : sayi_(r[i]); return v !== null && v < 1e8 ? v : null; });
+    koy(haftalik, haftaAnahtari_(t), kisi, rumuz, oku(iHafta), t);
+    const ay = aylar_(t);
+    if (ay.buGecerli) koy(aylik, ay.bu, kisi, rumuz, oku(iBu), t);
+    koy(aylik, ay.gelecek, kisi, rumuz, oku(iGel), t);
+    if (iKonuk >= 0 && t >= sinir) {
+      const metin = yorumTemizle_(r[iKonuk]);
+      if (metin) {
+        if (/https?:\/\/|www\.|\.(com|net|org|io|tr)\b/i.test(metin)) reddet(t, eposta, rumuz, "Yorumda bağlantı (yorum yayınlanmadı)");
+        else if (/[\w.-]+@[\w-]+\.\w+/.test(metin) || /(\d[\s-]?){9,}/.test(metin)) reddet(t, eposta, rumuz, "Yorumda e-posta/telefon (yorum yayınlanmadı)");
+        else if (kotu(metin)) reddet(t, eposta, rumuz, "Yorumda kara liste kelimesi (yorum yayınlanmadı)");
+        else if (!yorumlar[kisi] || yorumlar[kisi].t <= t) yorumlar[kisi] = { rumuz, metin, t };
+      }
+    }
+  });
+
+  const ana = SpreadsheetApp.openById(ANA_TABLO_ID);
+  const yaz = (sekme, ilkBaslik, harita) => {
+    const rows = [[ilkBaslik, "Rumuz"].concat(SORULAR.map(q => q[0])).concat(["Zaman"])];
+    Object.keys(harita).map(k => harita[k]).sort((a, b) => a.t - b.t).forEach(o => {
+      rows.push([o.donem, o.rumuz].concat(o.hedefler.map(v => v === null ? "" : String(v))).concat([Utilities.formatDate(o.t, SAAT_DILIMI, "yyyy-MM-dd HH:mm")]));
+    });
+    const hedef = ana.getSheetByName(sekme) || ana.insertSheet(sekme);
+    hedef.clearContents();
+    const rng = hedef.getRange(1, 1, rows.length, rows[0].length);
+    rng.setNumberFormat("@");
+    rng.setValues(rows.map(r => r.map(String)));
+    return rows.length - 1;
+  };
+  const nH = yaz(HEDEF_SEKME, "Hafta", haftalik);
+  const nA = yaz(HEDEF_SEKME_AYLIK, "Ay", aylik);
+  const yrows = [["Rumuz", "Yorum", "Zaman"]];
+  Object.keys(yorumlar).map(k => yorumlar[k]).sort((a, b) => a.t - b.t)
+    .forEach(o => yrows.push([o.rumuz, o.metin, Utilities.formatDate(o.t, SAAT_DILIMI, "yyyy-MM-dd HH:mm")]));
+  const ysh = ana.getSheetByName(HEDEF_SEKME_YORUM) || ana.insertSheet(HEDEF_SEKME_YORUM);
+  ysh.clearContents();
+  const yr = ysh.getRange(1, 1, yrows.length, 3);
+  yr.setNumberFormat("@");
+  yr.setValues(yrows);
+  const rapor = (ad, rows) => {
+    const sh2 = ss.getSheetByName(ad) || ss.insertSheet(ad);
+    sh2.clearContents();
+    const rg = sh2.getRange(1, 1, rows.length, rows[0].length);
+    rg.setNumberFormat("@");
+    rg.setValues(rows.map(x => x.map(String)));
+  };
+  const sRows = [["Rumuz", "Sahibi (e-posta)", "PIN", "İlk kullanım"]];
+  Object.keys(sahip).forEach(k => { const o = sahip[k]; sRows.push([o.rumuz + (k === yonAnahtar ? " (yönetici)" : ""), o.eposta, o.pin ? "var" : "yok", o.t ? Utilities.formatDate(o.t, SAAT_DILIMI, "yyyy-MM-dd HH:mm") : "ayrılmış"]); });
+  rapor("Rumuzlar", sRows);
+  rapor("Reddedilenler", red);
+  Logger.log("Reddedilen: " + (red.length - 1));
+  Logger.log("Aktarıldı: haftalık " + nH + " satır, aylık " + nA + " satır, konuk yorum " + (yrows.length - 1));
+}
+
+/* ---------- Formdaki "Son kapanış" yazıları ve ay adları ---------- */
+const FON_SIRA = ["ndx", "gold", "us10y", "dxy", "btc", "oil"];
+const DOGRUDAN = { gold: true, btc: true };
+const ONDALIK = { ndx: 0, gold: 0, us10y: 2, dxy: 2, btc: 0, oil: 2 };
+const IEF_SURE = 7.1;
+const AY_KISA = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+
+function trSayi_(n, ond) {
+  const p = n.toFixed(ond).split(".");
+  p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return p.length > 1 ? p[0] + "," + p[1] : p[0];
+}
+function tarihMetni_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, SAAT_DILIMI, "yyyy-MM-dd");
+  const s = String(v || "").trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[0];
+  const m2 = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/);
+  if (m2) return m2[3] + "-" + ("0" + m2[2]).slice(-2) + "-" + ("0" + m2[1]).slice(-2);
+  return "";
+}
+function pazartesi_(ymd) {
+  const d = new Date(ymd + "T12:00:00Z");
+  const g = d.getUTCDay();
+  d.setUTCDate(d.getUTCDate() + (g === 0 ? -6 : 1 - g));
+  return Utilities.formatDate(d, "UTC", "yyyy-MM-dd");
+}
+
+function sonKapanislariYaz() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty("FORM_ID")) return;
+  const form = FormApp.openById(props.getProperty("FORM_ID"));
+  const items = form.getItems();
+  const bul = t => items.find(it => it.getTitle() === t);
+  const simdi = new Date();
+  const ay = aylar_(simdi);
+  const ayAdi = k => { const p = k.split("-"); return AY_ADLARI[+p[1] - 1] + " " + p[0]; };
+  const bb = bul(BOLUM_BU), bg = bul(BOLUM_GELECEK);
+  if (bb) bb.setHelpText(ayAdi(ay.bu) + " ayının son işlem günü kapanışı için hedefiniz. " +
+    (ay.buGecerli ? "Bu bölüm ayın " + BU_AY_SON_GUN + "'una kadar açık." : "⚠️ Bu ay için süre ayın " + BU_AY_SON_GUN + "'unda doldu; bu bölüme yazılanlar sayılmaz. Gelecek ay bölümünü doldurabilirsiniz."));
+  if (bg) bg.setHelpText(ayAdi(ay.gelecek) + " ayının son işlem günü kapanışı için hedefiniz.");
+
+  const ana = SpreadsheetApp.openById(ANA_TABLO_ID);
+  const fsh = ana.getSheetByName("Fiyatlar");
+  if (!fsh) { Logger.log("Fiyatlar sekmesi yok"); return; }
+  const fv = fsh.getDataRange().getValues();
+  const kap = {};
+  FON_SIRA.forEach((id, k) => {
+    const list = [];
+    fv.forEach(r => { const d = tarihMetni_(r[k * 3]); const c = sayi_(r[k * 3 + 1]); if (d && c) list.push({ d, c }); });
+    list.sort((a, b) => a.d < b.d ? -1 : 1);
+    kap[id] = list;
+  });
+  const bas = {};
+  const tsh = ana.getSheets().find(s => s.getSheetId() === 0) || ana.getSheets()[0];
+  const tv = tsh.getDataRange().getValues();
+  const hb = (tv[0] || []).map(h => String(h).toLowerCase());
+  const iH = hb.findIndex(h => /^hafta|^tarih/.test(h));
+  const iV = hb.findIndex(h => /^varl|^enstr/.test(h));
+  const iB = hb.findIndex(h => /^ba[sş]lang/.test(h));
+  const esle = { ndx: /nasdaq|ndx|qqq/i, gold: /alt[ıi]n|gold|xau/i, us10y: /10y|tahvil|ief/i, dxy: /dolar|dxy|uup/i, btc: /bitcoin|btc/i, oil: /petrol|oil|uso/i };
+  if (iH >= 0 && iV >= 0 && iB >= 0) {
+    let hafta = "";
+    tv.slice(1).forEach(r => {
+      const t = tarihMetni_(r[iH]);
+      if (t) hafta = pazartesi_(t);
+      if (!hafta) return;
+      const ad = String(r[iV] || "");
+      const b = sayi_(r[iB]);
+      if (!b) return;
+      Object.keys(esle).forEach(id => { if (esle[id].test(ad) && (!bas[id] || bas[id].hafta <= hafta)) bas[id] = { hafta, b }; });
+    });
+  }
+  SORULAR.forEach(q => {
+    const id = q[0];
+    const list = kap[id] || [];
+    let seviye = null, tarih = "";
+    if (list.length) {
+      const son = list[list.length - 1];
+      const dt = son.d.split("-"); tarih = (+dt[2]) + " " + AY_KISA[+dt[1] - 1];
+      if (DOGRUDAN[id]) seviye = son.c;
+      else if (bas[id]) {
+        const once = list.filter(x => x.d < bas[id].hafta).pop();
+        if (once) {
+          const oran = son.c / once.c;
+          if (id === "us10y") seviye = bas[id].b * (1 - ((oran - 1) * 100) / (IEF_SURE * bas[id].b / 100) / 100);
+          else seviye = bas[id].b * oran;
+        }
+      }
+    }
+    const onEk = seviye ? "Son kapanış: " + (id === "us10y" ? "%" : "") + trSayi_(seviye, ONDALIK[id]) + " (" + tarih + ") · " : "";
+    [[q[1], q[2]], [ayBaslik_(id, "bu"), "Boş bırakabilirsiniz"], [ayBaslik_(id, "gelecek"), "Boş bırakabilirsiniz"]].forEach(([baslik, yardim]) => {
+      const it = bul(baslik);
+      if (it) it.setHelpText((EMOJI[id] || "") + " " + onEk + yardim);
+    });
+  });
+  Logger.log("Form yazıları güncellendi");
+}
+
+// ---- Bu projeye özel: mevcut formu (yeni form açmadan) bu koda bağlar. "kurulum"dan ÖNCE bir kez çalıştırın. ----
+function mevcutFormuBagla() {
+  const form = FormApp.openById("1Gl2gqFz9B9wfJ2olEcl1bdJ4tzZ4ePx7Asj1nz72iNE");
+  let cevap = "";
+  try { cevap = form.getDestinationId(); } catch (e) {}
+  if (!cevap) {
+    const ss = SpreadsheetApp.create("PiyasaYorum — Ziyaretçi Tahmin Cevapları (GİZLİ, paylaşmayın)");
+    form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+    cevap = ss.getId();
+    Logger.log("Formun cevap tablosu yoktu; yeni gizli tablo açıldı ve eski cevaplar oraya aktarıldı.");
+  }
+  PropertiesService.getScriptProperties().setProperties({ FORM_ID: form.getId(), CEVAP_ID: cevap });
+  Logger.log("Bağlandı. Form: " + form.getEditUrl() + " · Cevap tablosu: https://docs.google.com/spreadsheets/d/" + cevap);
+}
