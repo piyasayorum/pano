@@ -1,4 +1,4 @@
-/* PiyasaYorum hisse kartları v1 — Hostinger'daki kısa koddan çağrılır; liste bu dosyadan yönetilir.
+/* PiyasaYorum hisse kartları v2 — Hostinger'daki kısa koddan çağrılır; liste bu dosyadan yönetilir.
    Kullanım: <div id="h"></div><script src="https://piyasayorum.github.io/pano/araclar/hisseler.js"></script> */
 (function () {
   var L = [
@@ -17,7 +17,7 @@
   var el = document.getElementById("h") || (function () { var d = document.createElement("div"); d.id = "h"; sc.parentNode.insertBefore(d, sc); return d; })();
   var css = document.createElement("style");
   css.textContent = 'html,body{margin:0;background:transparent;font-family:"Karla",system-ui,-apple-system,"Segoe UI",sans-serif}' +
-    '.hg{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}@media(max-width:1100px){.hg{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.hg{grid-template-columns:repeat(2,1fr);gap:10px}}@media(max-width:380px){.hg{grid-template-columns:1fr}}' +
+    '.hg{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}@media(max-width:1100px){.hg{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.hg{grid-template-columns:repeat(2,1fr);gap:8px}.hk{padding:12px;border-radius:12px;gap:4px}.hn{font-size:17px;margin-top:2px}.hd{font-size:12.5px;line-height:1.45}.hl{font-size:12px}.ht{font-size:11.5px}}@media(max-width:420px){.hs{display:none}}' +
     '.hk{display:flex;flex-direction:column;gap:6px;background:#111827;border:1px solid #263042;border-radius:16px;padding:16px;text-decoration:none;color:#e2e8f0;transition:border-color .15s,transform .15s,box-shadow .15s}' +
     '.hk:hover{border-color:#c5a059;transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.35)}' +
     '.hu{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
