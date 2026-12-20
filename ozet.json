@@ -25,6 +25,10 @@
   "sss": {
    "ne_olur": "21–25 Aralık kısa bir tatil haftası: Perşembe borsa TSİ 21:00'de erken kapanıyor, Cuma Noel nedeniyle kapalı. Endeks Cuma'yı 27.826'dan kapattı; 4 saatlik grafikte W yapısı var. Çarşamba 16:30'daki çekirdek PCE enflasyonu ve 10 yıllık faizin %5,05–5,06 bölgesi yönü belirleyecek. Haftalık tahminimiz 28.240; 28.800 ilk direnç, 26.500 ara destek.",
    "ne_kadar": "Güncel tabloda yukarıda 28.450 ve 28.800, aşağıda 27.450 ve 26.500 izlediğimiz seviyeler. 29.000 üzerindeki kapanışlar boğa senaryosunu ve yeni zirve denemelerini başlatır. Fed'in Ocak'ta faiz artırması büyük ölçüde fiyatlanmış durumda; faizler %5,06–5,07'nin üzerine çıkarsa hisselerde stres artabilir."
+  },
+  "sorular": {
+   "ne_olur": "Nasdaq borsası önümüzdeki hafta ne olur?",
+   "ne_kadar": "ABD teknoloji hisseleri ne kadar yükselir veya düşer?"
   }
  },
  "spx": {
@@ -54,6 +58,11 @@
    "ne_olur": "21–25 Aralık kısa bir tatil haftası: Perşembe borsa TSİ 21:00'de erken kapanıyor, Cuma Noel nedeniyle kapalı. S&P 500 Cuma'yı 7.301'den kapattı. 4 saatlik grafikte 6.900 ve 6.870 dipleriyle W formasyonu var; aşağı eğimli boyun çizgisi 7.370 civarında. Çarşamba 16:30'daki çekirdek PCE enflasyonu yönü belirleyecek.",
    "ne_kadar": "Boyun çizgisi aşılırsa formasyon yüksekliği (yaklaşık 510 puan) kırılım noktasına eklenir ve teknik hedef yaklaşık 7.885 çıkar; bu hedefe genellikle haftalar içinde ulaşılır. Yolda 7.430–7.450 ve 7.565 dirençleri var. Boyun çizgisi aşılamaz ve 7.200 altına dönülürse 6.870–6.900 dipleri yeniden test edilebilir.",
    "nedir": "S&P 500, ABD'nin en büyük 500 şirketinin piyasa değerine göre ağırlıklandırılmış hisse senedi endeksidir. Teknoloji, sağlık, finans, enerji ve tüketim gibi tüm sektörleri kapsadığı için ABD ekonomisinin ve küresel risk iştahının en geniş göstergesi kabul edilir. Nasdaq 100'e göre daha dengeli bir sektör dağılımına sahiptir."
+  },
+  "sorular": {
+   "nedir": "S&P 500 nedir?",
+   "ne_olur": "S&P 500 önümüzdeki hafta ne olur?",
+   "ne_kadar": "S&P 500 ne kadar yükselir veya düşer?"
   }
  }
 }

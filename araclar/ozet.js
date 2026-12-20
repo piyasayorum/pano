@@ -1,7 +1,7 @@
 /* PiyasaYorum özet parçası v2 — Hostinger kutusuna konan kısa koddan çağrılır.
    İçerik ozet.json'dan gelir; görünüm bu dosyadan yönetilir (Hostinger'da kod değiştirmeye gerek kalmaz).
    Kullanım: <div id="o"></div><script src="https://piyasayorum.github.io/pano/araclar/ozet.js" data-v="spx" data-b="seviye"></script>
-   data-b: seviye | ne_olur | ne_kadar | nedir */
+   data-b: seviye | sss (tüm sorular, açılır) | ne_olur | ne_kadar | nedir */
 (function () {
   var sc = document.currentScript, V = sc.getAttribute("data-v") || "ndx", B = sc.getAttribute("data-b") || "seviye";
   var el = document.getElementById("o") || (function () { var d = document.createElement("div"); d.id = "o"; sc.parentNode.insertBefore(d, sc); return d; })();
@@ -17,7 +17,12 @@
     '.bkw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;background:#0b1222;border-radius:10px;padding:8px 12px}' +
     '.c .bk{font-size:20px;font-weight:800;color:#fde68a}' +
     '.bkw .ik{font-size:40px;line-height:1}' +
-    '.t{font-size:15px;line-height:1.6;margin:0;color:#f1f5f9}.g{font-size:11px;color:#94a3b8;margin-top:8px}';
+    '.t{font-size:15px;line-height:1.6;margin:0;color:#f1f5f9}.g{font-size:11px;color:#94a3b8;margin-top:8px}' +
+    '.ss-ust{font-size:13px;letter-spacing:2px;color:#c5a059;margin:0 0 6px}.ss-bas{font-family:Georgia,serif;font-size:34px;color:#f8fafc;margin:0 0 16px;font-weight:400}' +
+    '.ss details{background:#111827;border:1px solid #263042;border-radius:14px;margin-bottom:10px;padding:0 18px}.ss details[open]{border-color:#c5a059}' +
+    '.ss summary{cursor:pointer;list-style:none;padding:16px 0;font-size:17px;font-weight:700;color:#f1f5f9;display:flex;justify-content:space-between;gap:12px}.ss summary::-webkit-details-marker{display:none}' +
+    '.ss summary:after{content:"+";color:#c5a059;font-size:22px;line-height:1}.ss details[open] summary:after{content:"−"}' +
+    '.ss details p{margin:0 0 16px;font-size:15px;line-height:1.65;color:#cbd5e1}';
   document.head.appendChild(css);
   function boy() { try { var f = window.frameElement; if (!f) return; var h = Math.ceil(el.getBoundingClientRect().height) + 6; if (h > 20 && Math.abs(f.offsetHeight - h) > 3) f.style.height = h + "px"; } catch (e) {} }
   function g(t) { var d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
@@ -33,6 +38,12 @@
           '<div class="c"><h3>Haftalık destek ve direnç</h3><div class="s"><div>Destek<b>' + g(o.haftalik.destek) + "</b></div><div>Direnç<b>" + g(o.haftalik.direnc) + "</b></div></div><p>" + g(o.haftalik.not) + "</p></div>" +
           '<div class="c"><h3>Bu hafta beklentimiz</h3><div class="bkw"><div class="bk">' + g(bk.baslik) + "</div>" + (bk.ikon ? '<span class="ik" title="Piyasa Durumu hava ikonu">' + g(bk.ikon) + "</span>" : "") + "</div><p>" + g(bk.metin) + "</p></div>" +
           "</div>" + tarih;
+      } else if (B === "sss") {
+        var SORU = o.sorular || {}, ss = o.sss || {};
+        var sira = Object.keys(SORU).length ? Object.keys(SORU) : Object.keys(ss);
+        el.innerHTML = '<div class="ss"><p class="ss-ust">/ MERAK EDİLENLER</p><h2 class="ss-bas">Sıkça Sorulan Sorular</h2>' +
+          sira.filter(function (k) { return ss[k]; }).map(function (k, i) { return "<details" + (i === 0 ? " open" : "") + "><summary>" + g(SORU[k] || k) + "</summary><p>" + g(ss[k]) + "</p></details>"; }).join("") + "</div>" + tarih;
+        el.querySelectorAll("details").forEach(function (d) { d.addEventListener("toggle", function () { setTimeout(boy, 30); }); });
       } else {
         el.innerHTML = '<p class="t">' + g((o.sss || {})[B]) + "</p>" + tarih;
       }
