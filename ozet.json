@@ -1,29 +1,59 @@
 {
-  "ndx": {
-    "guncelleme": "2026-12-20",
-    "yazi": {
-      "baslik": "Nasdaq 100 Haftalık Analiz (21–25 Aralık 2026): Yükselen Dip ve Tepe, Noel Rallisi mi Kalıcı Yükseliş mi?",
-      "hafta": "21–25 Aralık 2026",
-      "url": "/nasdaq-100-haftalik-analiz-21-25-aralik-2026-noel-rallisi",
-      "ozet": "Ekim sonundan bu yana ilk kez hem yükselen dip hem yükselen tepe görüyoruz. Ocak sonuna kadar düşüş ağırlıklı beklentimizi yumuşattık; kısa tatil haftasında Çarşamba'daki PCE enflasyonu ve %5,10'daki tahvil faizi direnci belirleyici."
-    },
-    "aylik": {
-      "destek": "25.000",
-      "direnc": "28.000",
-      "not": "25.000, Kasım'daki çift dip ve ana destek. 28.000, yükseliş senaryosundaki ilk hedef bölgesi; Ekim sonundaki kırılmadan bu yana aşılamayan eşik."
-    },
-    "haftalik": {
-      "destek": "26.500 · 25.500–25.600",
-      "direnc": "27.600–27.750",
-      "not": "27.600–27.750, Cuma kapanış bölgesi ve 3 Aralık tepesi. 26.500 ilk ara destek; 25.500–25.600 Aralık'taki yükselen dipler, yeni yapının bozulup bozulmadığını burada anlarız."
-    },
-    "beklenti": {
-      "baslik": "Temkinli yükseliş",
-      "metin": "PCE beklentiyi aşmaz ve 10 yıllık faiz %5,10'un altında kalırsa 27.750 üzerinde kalıcılık ve 28.000 bölgesi gündemde. Enflasyon sürprizinde ilk durak 26.500; 25.500'ün altı yeni yapının bozulması demek."
-    },
-    "sss": {
-      "ne_olur": "21–25 Aralık kısa bir tatil haftası: Perşembe yarım gün, Cuma Noel tatili. Endeks Cuma'yı 27.600'ün üzerinde kapattı ve Ekim'den bu yana ilk kez yükselen dip ve tepe yaptı. Çarşamba 16:30'daki PCE enflasyonu ve 10 yıllık faizdeki %5,10 direnci yönü belirleyecek. 27.750 üzeri 28.000'i, 26.500 altı ise geri çekilmeyi gündeme getirir.",
-      "ne_kadar": "Güncel tabloda yukarıda 27.750 ve 28.000, aşağıda 26.500 ve 25.500 izlediğimiz seviyeler. Fed'in Ocak'ta faiz artırması neredeyse kesin görünüyor; piyasa bunun büyük kısmını fiyatlamış durumda. Büyüme bozulur ve faizler uzun süre yüksek kalırsa düşüş riski yeniden öne çıkar."
-    }
+ "ndx": {
+  "guncelleme": "2026-12-20",
+  "yazi": {
+   "baslik": "Nasdaq 100 Haftalık Analiz (21–25 Aralık 2026): Yükselen Dip ve Tepe, Noel Rallisi mi Kalıcı Yükseliş mi?",
+   "hafta": "21–25 Aralık 2026",
+   "url": "/nasdaq-100-haftalik-analiz-21-25-aralik-2026-noel-rallisi",
+   "ozet": "Ekim sonundan bu yana ilk kez hem yükselen dip hem yükselen tepe görüyoruz. 4 saatlik grafikte W yapısı oluştu; ilk direnç 28.800, 29.000 üzeri boğa senaryosunu güçlendirir. Kısa tatil haftasında Çarşamba'daki PCE enflasyonu ve 10 yıllık faizin %5,05–5,06 bölgesi belirleyici."
+  },
+  "aylik": {
+   "destek": "25.000",
+   "direnc": "29.000",
+   "not": "25.000, Kasım'daki çift dip ve ana destek. 29.000, 30 Ekim'de onaylanan omuz-baş-omuz (OBO) formasyonunun geçersiz kalacağı seviye; üzerindeki kapanışlar yeni zirve denemelerini başlatır."
+  },
+  "haftalik": {
+   "destek": "27.450 · 26.500",
+   "direnc": "28.450 · 28.800",
+   "not": "Endeks Cuma'yı 99 barlık ortalamanın üzerinde, 27.826'dan kapattı. 28.800, 4 saatlik grafikte 200 barlık ortalama (yaklaşık son 5 ay). 27.450 Pazartesi için izlediğimiz gün içi destek, 26.500 ara destek."
+  },
+  "beklenti": {
+   "baslik": "Ilımlı yükseliş",
+   "ikon": "🌤️",
+   "metin": "Haftalık tahminimiz 28.240 (+%1,5). Çarşamba PCE sonrası sınırlı bir geri çekilme, Perşembe yarım günlük seansta toparlanma bekliyoruz. 10 yıllık faiz %5,05–5,06'nın altında kaldıkça yukarı yönlü alan var; 26.500 altı zayıflık işareti."
+  },
+  "sss": {
+   "ne_olur": "21–25 Aralık kısa bir tatil haftası: Perşembe borsa TSİ 21:00'de erken kapanıyor, Cuma Noel nedeniyle kapalı. Endeks Cuma'yı 27.826'dan kapattı; 4 saatlik grafikte W yapısı var. Çarşamba 16:30'daki çekirdek PCE enflasyonu ve 10 yıllık faizin %5,05–5,06 bölgesi yönü belirleyecek. Haftalık tahminimiz 28.240; 28.800 ilk direnç, 26.500 ara destek.",
+   "ne_kadar": "Güncel tabloda yukarıda 28.450 ve 28.800, aşağıda 27.450 ve 26.500 izlediğimiz seviyeler. 29.000 üzerindeki kapanışlar boğa senaryosunu ve yeni zirve denemelerini başlatır. Fed'in Ocak'ta faiz artırması büyük ölçüde fiyatlanmış durumda; faizler %5,06–5,07'nin üzerine çıkarsa hisselerde stres artabilir."
   }
+ },
+ "spx": {
+  "guncelleme": "2026-12-20",
+  "yazi": {
+   "baslik": "S&P 500 Haftalık Analiz (21–25 Aralık 2026): W Formasyonu, 7.370 Boyun Çizgisi ve 7.885 Hedefi",
+   "hafta": "21–25 Aralık 2026",
+   "url": "/sp-500-haftalik-analiz-21-25-aralik-2026-w-formasyonu",
+   "ozet": "20 Kasım'da 6.900, 16 Aralık'ta 6.870 seviyesinde iki dip oluştu. Aşağı eğimli boyun çizgisi 7.370 civarında; aşılırsa formasyonun teknik hedefi yaklaşık 7.885."
+  },
+  "aylik": {
+   "destek": "6.870–6.900",
+   "direnc": "7.885",
+   "not": "6.870–6.900, W formasyonunun iki dibi ve ana destek. 7.885, formasyonun teknik hedefi ve Ağustos–Ekim arasındaki zirve bölgesi."
+  },
+  "haftalik": {
+   "destek": "7.300 · 7.200",
+   "direnc": "7.370 · 7.430–7.450",
+   "not": "7.370 aşağı eğimli boyun çizgisi; üzerindeki kapanışlar W formasyonunu onaylar. Hemen üstünde 16 Kasım'da kırılan trend çizgisi var. 7.200 altına dönüş formasyonu zayıflatır."
+  },
+  "beklenti": {
+   "baslik": "Boyun çizgisi testi",
+   "ikon": "🌤️",
+   "metin": "W formasyonu oluşuyor. Çarşamba PCE sonrası sınırlı bir geri çekilme bekliyoruz ama genel görünüm olumlu. 7.370 üzeri kapanışlarda önce 7.430–7.450, ardından 7.565 gündeme gelir; 10 yıllık faiz %5,05–5,06'nın altında kaldıkça hisseler için alan var."
+  },
+  "sss": {
+   "ne_olur": "21–25 Aralık kısa bir tatil haftası: Perşembe borsa TSİ 21:00'de erken kapanıyor, Cuma Noel nedeniyle kapalı. S&P 500 Cuma'yı 7.301'den kapattı. 4 saatlik grafikte 6.900 ve 6.870 dipleriyle W formasyonu var; aşağı eğimli boyun çizgisi 7.370 civarında. Çarşamba 16:30'daki çekirdek PCE enflasyonu yönü belirleyecek.",
+   "ne_kadar": "Boyun çizgisi aşılırsa formasyon yüksekliği (yaklaşık 510 puan) kırılım noktasına eklenir ve teknik hedef yaklaşık 7.885 çıkar; bu hedefe genellikle haftalar içinde ulaşılır. Yolda 7.430–7.450 ve 7.565 dirençleri var. Boyun çizgisi aşılamaz ve 7.200 altına dönülürse 6.870–6.900 dipleri yeniden test edilebilir.",
+   "nedir": "S&P 500, ABD'nin en büyük 500 şirketinin piyasa değerine göre ağırlıklandırılmış hisse senedi endeksidir. Teknoloji, sağlık, finans, enerji ve tüketim gibi tüm sektörleri kapsadığı için ABD ekonomisinin ve küresel risk iştahının en geniş göstergesi kabul edilir. Nasdaq 100'e göre daha dengeli bir sektör dağılımına sahiptir."
+  }
+ }
 }
