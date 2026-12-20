@@ -1,0 +1,29 @@
+{
+  "ndx": {
+    "guncelleme": "2026-12-20",
+    "yazi": {
+      "baslik": "Nasdaq 100 Haftalık Analiz (21–25 Aralık 2026): Yükselen Dip ve Tepe, Noel Rallisi mi Kalıcı Yükseliş mi?",
+      "hafta": "21–25 Aralık 2026",
+      "url": "/nasdaq-100-haftalik-analiz-21-25-aralik-2026-noel-rallisi",
+      "ozet": "Ekim sonundan bu yana ilk kez hem yükselen dip hem yükselen tepe görüyoruz. Ocak sonuna kadar düşüş ağırlıklı beklentimizi yumuşattık; kısa tatil haftasında Çarşamba'daki PCE enflasyonu ve %5,10'daki tahvil faizi direnci belirleyici."
+    },
+    "aylik": {
+      "destek": "25.000",
+      "direnc": "28.000",
+      "not": "25.000, Kasım'daki çift dip ve ana destek. 28.000, yükseliş senaryosundaki ilk hedef bölgesi; Ekim sonundaki kırılmadan bu yana aşılamayan eşik."
+    },
+    "haftalik": {
+      "destek": "26.500 · 25.500–25.600",
+      "direnc": "27.600–27.750",
+      "not": "27.600–27.750, Cuma kapanış bölgesi ve 3 Aralık tepesi. 26.500 ilk ara destek; 25.500–25.600 Aralık'taki yükselen dipler, yeni yapının bozulup bozulmadığını burada anlarız."
+    },
+    "beklenti": {
+      "baslik": "Temkinli yükseliş",
+      "metin": "PCE beklentiyi aşmaz ve 10 yıllık faiz %5,10'un altında kalırsa 27.750 üzerinde kalıcılık ve 28.000 bölgesi gündemde. Enflasyon sürprizinde ilk durak 26.500; 25.500'ün altı yeni yapının bozulması demek."
+    },
+    "sss": {
+      "ne_olur": "21–25 Aralık kısa bir tatil haftası: Perşembe yarım gün, Cuma Noel tatili. Endeks Cuma'yı 27.600'ün üzerinde kapattı ve Ekim'den bu yana ilk kez yükselen dip ve tepe yaptı. Çarşamba 16:30'daki PCE enflasyonu ve 10 yıllık faizdeki %5,10 direnci yönü belirleyecek. 27.750 üzeri 28.000'i, 26.500 altı ise geri çekilmeyi gündeme getirir.",
+      "ne_kadar": "Güncel tabloda yukarıda 27.750 ve 28.000, aşağıda 26.500 ve 25.500 izlediğimiz seviyeler. Fed'in Ocak'ta faiz artırması neredeyse kesin görünüyor; piyasa bunun büyük kısmını fiyatlamış durumda. Büyüme bozulur ve faizler uzun süre yüksek kalırsa düşüş riski yeniden öne çıkar."
+    }
+  }
+}
