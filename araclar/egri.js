@@ -82,7 +82,7 @@
         '<defs><linearGradient id="egG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c5a059" stop-opacity=".28"/><stop offset="1" stop-color="#c5a059" stop-opacity="0"/></linearGradient></defs>' +
         grid + ayEt + '<path d="' + alan + '" fill="url(#egG)"/><path d="' + path + '" fill="none" stroke="#c5a059" stroke-width="2.2" stroke-linejoin="round"/>' +
         nok(ilk, "Yılbaşı " + bp(ilk.f), true) + (mn !== son ? nok(mn, "Dip " + bp(mn.f), false) : "") + nok(son, "Bugün " + bp(son.f), true) +
-        '<text x="' + (W - pr) + '" y="' + (ys(0) - 5) + '" text-anchor="end" font-size="11" fill="#fca5a5">0 çizgisinin altı = ters eğri</text></svg>';
+        '<text x="' + (pl + 8) + '" y="' + (ys(0) + 14) + '" font-size="11" fill="#fca5a5">0 çizgisinin altı = ters eğri</text></svg>';
 
       el.innerHTML = '<div class="c g">' +
         '<h3>📉 Getiri Eğrisi: 10 yıllık − 2 yıllık</h3><div class="alt">ABD Hazinesi verisi · son veri ' + tarih(son.d) + ' · her gün kendiliğinden güncellenir</div>' +
