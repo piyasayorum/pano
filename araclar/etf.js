@@ -1,5 +1,5 @@
-/* PiyasaYorum ETF bilgi kartları v1 — Hostinger kutusuna konan kısa koddan çağrılır.
-   Kullanım: <div id="e"></div><script src="https://piyasayorum.github.io/pano/araclar/etf.js" data-v="smh"></script>   (data-v: smh | soxx)
+/* PiyasaYorum ETF ve emtia bilgi kartları v2 — Hostinger kutusuna konan kısa koddan çağrılır.
+   Kullanım: <div id="e"></div><script src="https://piyasayorum.github.io/pano/araclar/etf.js" data-v="smh"></script>   (data-v: smh | soxx | gumus)
    Bilgiler bu dosyadan yönetilir; Hostinger'da kod değiştirmeye gerek kalmaz. */
 (function () {
   var sc = document.currentScript, V = (sc.getAttribute("data-v") || "smh").toLowerCase();
@@ -28,6 +28,19 @@
       hareketTarih: "16–18 Aralık 2026, iShares (*30 Eylül 2026 itibarıyla)",
       oynak: "Beta 2,27: geniş piyasa %1 hareket ettiğinde SOXX ortalama %2,3 hareket eder. Yıllık oynaklık %39,7; bu, tipik bir ayda ±%11 civarı bir hareket demek. 5 Kasım 2026'da hisse bölünmesi yapıldı; bu yüzden eski fiyatlar bugünkünden yaklaşık 3 kat yüksek görünür.",
       neden: "Nvidia'nın ağırlığı sınırlı olduğu için SOXX, sektörün geneline daha dengeli bakar. Nvidia'ya özel bir haberde SMH daha sert, bellek (Micron) ve işlemci (AMD, Intel) haberlerinde SOXX daha sert tepki verebilir."
+    },
+    gumus: {
+      ad: "Gümüş (XAG/USD)", kod: "Gümüş", baslik: "Gümüş nedir, neden altından farklı hareket eder?",
+      ozet: "Gümüş hem değerli metal hem de sanayi metalidir. Altın gibi değer saklamak için alınır, ama talebinin büyük kısmı sanayiden gelir: elektronik, güneş panelleri, veri merkezleri ve elektrikli araçlar. Bu yüzden gümüş çoğu zaman altınla aynı yöne gider ama daha sert hareket eder; ekonomi yavaşlarken altından ayrışıp daha çok düşebilir.",
+      bilgi: [["Rekor kapanış", "117,39 $ (29 Ocak 2026)"], ["Son 52 haftanın dibi", "40,92 $ (24 Kasım 2026)"], ["18 Aralık kapanışı", "42,90 $"], ["Altın/gümüş oranı", "≈ 85 (1 ons altın ≈ 85 ons gümüş)"], ["Maden üretimi (2026 tahmini)", "820 milyon ons"], ["Arz-talep dengesi", "2026'da üst üste 6. yıl arz açığı"]],
+      hisseBaslik: "Gümüş nereye gidiyor? (milyon ons)", birim: "",
+      hisse: [["", "Sanayi talebi (2025)", 657.4, "Elektronik, güneş, araç, veri merkezi"], ["", "Fiziki yatırım (2026 tahmini)", 227, "Külçe ve sikke; 3 yılın en yükseği"], ["", "Güneş panelleri (2025)", 186.6, "Sanayi talebinin içinde; 2026'da %19 düşüş bekleniyor"]],
+      hisseTarih: "Silver Institute / Metals Focus, World Silver Survey 2026",
+      hareket: [["2025 yılı", "+%147"], ["Rekordan bu yana", "−%63"], ["Son bir ay", "≈ −%9"], ["Altına göre oynaklık", "≈ 1,3 kat"]],
+      hareketTarih: "Aralık 2026",
+      oynak: "Gümüş, altından yaklaşık %30 daha oynaktır; panomuzda gümüşün oynaklık katsayısı altınınkinin 1,3 katı. 2025'te %147 yükselip Ocak 2026'da 117 doları gördükten sonra yılın büyük kısmında geri çekildi. Sert yükselişlerin ardından sert düzeltmeler gümüşün doğasıdır.",
+      nedenBaslik: "Gümüşü altından ayıran kendi dinamikleri",
+      neden: "1) Sanayi döngüsü: İmalat verileri (PMI) ve Çin talebi zayıflarsa gümüş altından daha çok düşer; güçlenirse daha çok yükselir. 2) Güneş panelleri: Üreticiler maliyet yüzünden panel başına gümüş kullanımını azaltıyor ve yerine başka metaller deniyor; kurulum artsa da gümüş talebi düşüyor. 3) Yeni talep: Veri merkezleri, yapay zekâ donanımı, elektrikli araçlar ve şarj altyapısı gümüş tüketimini artırıyor. 4) Arz açığı: Madenlerden çıkan gümüş talebi karşılamıyor; bu, düşüşlerde fiyatı destekleyen yapısal bir unsur. 5) Altın/gümüş oranı: Oran yükseldikçe gümüş altına göre ucuzlar; çoğu zaman 60–90 arasında gezinir."
     }
   };
   var K = [["Yapı", "Büyük şirket daha ağır (Nvidia ~%17)", "Ağırlık sınırlı (en fazla %8)"], ["Hisse sayısı", "26 civarı", "30"], ["Masraf", "%0,35", "%0,33"], ["Yabancı şirket", "Var (TSMC, ASML, SK Hynix)", "Az"], ["Kime uygun?", "Nvidia ve TSMC'nin gücüne inanan", "Sektörün geneline dengeli bakmak isteyen"]];
@@ -51,12 +64,12 @@
 
   var o = F[V] || F.smh, mx = Math.max.apply(null, o.hisse.map(function (h) { return h[2]; }));
   el.innerHTML = '<div class="w">' +
-    '<div class="c g"><h3>' + g(o.kod) + " nedir?</h3><p>" + g(o.ozet) + "</p></div>" +
+    '<div class="c g"><h3>' + g(o.baslik || (o.kod + " nedir?")) + "</h3><p>" + g(o.ozet) + "</p></div>" +
     '<div class="k"><div class="c"><h3>Temel bilgiler</h3><table class="t">' + o.bilgi.map(function (r) { return "<tr><td>" + g(r[0]) + "</td><td>" + g(r[1]) + "</td></tr>"; }).join("") + "</table></div>" +
-    '<div class="c"><h3>En büyük ' + o.hisse.length + " hisse</h3>" + o.hisse.map(function (h) { return '<div class="h"><b>' + g(h[0]) + '</b><span class="n">' + g(h[1]) + "<small>" + g(h[3]) + '</small></span><span class="y">%' + String(h[2]).replace(".", ",") + '</span><span></span><span class="bar"><i style="width:' + Math.round(h[2] / mx * 100) + '%"></i></span></div>'; }).join("") + '<div class="not">Kaynak: ' + g(o.hisseTarih) + "</div></div></div>" +
+    '<div class="c"><h3>' + g(o.hisseBaslik || ("En büyük " + o.hisse.length + " hisse")) + "</h3>" + o.hisse.map(function (h) { return '<div class="h"><b>' + g(h[0]) + '</b><span class="n">' + g(h[1]) + "<small>" + g(h[3]) + '</small></span><span class="y">%' + String(h[2]).replace(".", ",") + '</span><span></span><span class="bar"><i style="width:' + Math.round(h[2] / mx * 100) + '%"></i></span></div>'; }).join("") + '<div class="not">Kaynak: ' + g(o.hisseTarih) + "</div></div></div>" +
     '<div class="c"><h3>Ne kadar hareket eder?</h3><div class="m">' + o.hareket.map(function (r) { var c = /−/.test(r[1]) ? "ng" : /\+/.test(r[1]) ? "ps" : ""; return "<div>" + g(r[0]) + '<b class="' + c + '">' + g(r[1]) + "</b></div>"; }).join("") + '</div><p style="margin-top:12px">' + g(o.oynak) + '</p><div class="not">Veriler: ' + g(o.hareketTarih) + ". Geçmiş getiri gelecek için garanti değildir.</div></div>" +
-    '<div class="c"><h3>Piyasa için neden önemli?</h3><p>' + g(o.neden) + "</p></div>" +
-    '<div class="c"><h3>SMH mi, SOXX mu?</h3><table class="x"><tr><th></th><th>SMH</th><th>SOXX</th></tr>' + K.map(function (r) { return "<tr><td>" + g(r[0]) + "</td><td>" + g(r[1]) + "</td><td>" + g(r[2]) + "</td></tr>"; }).join("") + '</table><div class="not">Bu sayfadaki bilgiler genel bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</div></div>' +
+    '<div class="c"><h3>' + g(o.nedenBaslik || "Piyasa için neden önemli?") + "</h3><p>" + g(o.neden) + "</p></div>" + (V === "smh" || V === "soxx" ?
+    '<div class="c"><h3>SMH mi, SOXX mu?</h3><table class="x"><tr><th></th><th>SMH</th><th>SOXX</th></tr>' + K.map(function (r) { return "<tr><td>" + g(r[0]) + "</td><td>" + g(r[1]) + "</td><td>" + g(r[2]) + "</td></tr>"; }).join("") + '</table><div class="not">Bu sayfadaki bilgiler genel bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</div></div>' : '<div class="not">Bu sayfadaki bilgiler genel bilgilendirme amaçlıdır, yatırım tavsiyesi değildir.</div>') +
     "</div>";
   boy(); setInterval(boy, 800);
 })();
