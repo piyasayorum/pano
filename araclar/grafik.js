@@ -59,10 +59,12 @@
       // haftalık tahminlerimiz: her hafta Başlangıç → Pzt..Cum hedefleri
       var T = [], hk = null;
       H.forEach(function (r) { if (/^\d{4}-\d{2}-\d{2}$/.test(r[0])) hk = r[0]; if (!hk || C.hisse || String(r[1]).trim() !== (C.tahminAd || C.ad)) return;
-        var bas = num(r[2]); if (!bas) return;
+        // v5: "44.802" gibi binlik ayraçlı fiyatlar ondalık sanılmasın
+        var bin = function (x) { var t = String(x == null ? "" : x).replace(/\(.*\)/, "").trim(); return /^-?\d{1,3}(\.\d{3})+$/.test(t) ? parseFloat(t.replace(/\./g, "")) : null; };
+        var bas = bin(r[2]); if (bas === null) bas = num(r[2]); if (!bas) return;
         var once0 = F.filter(function (x) { return x.d < hk; }), carp = C.gram && once0.length ? C.kur(once0[once0.length - 1].d) / 31.1035 : 1; bas *= carp;
         var g = [];
-        for (var q = 0; q < 5; q++) { var raw = String(r[3 + q] || ""), v = num(raw.replace(/\(.*\)/, "").trim()); if (v === null) continue; if (!C.egri && Math.abs(v) < 100 && !(C.dec && Math.abs(v) > 3)) v = (g.length ? g[g.length - 1].v : bas) * (1 + v / 100); else v = v * carp;
+        for (var q = 0; q < 5; q++) { var raw = String(r[3 + q] || ""), vb = bin(raw), v = vb !== null ? vb : num(raw.replace(/\(.*\)/, "").trim()); if (v === null) continue; if (vb !== null) v = v * carp; else if (!C.egri && Math.abs(v) < 100 && !(C.dec && Math.abs(v) > 3)) v = (g.length ? g[g.length - 1].v : bas) * (1 + v / 100); else v = v * carp;
           var dt = new Date(hk + "T12:00:00Z"); dt.setUTCDate(dt.getUTCDate() + q); g.push({ d: dt.toISOString().slice(0, 10), v: v, kapali: /seans yok/i.test(raw) }); }
         var once = F.filter(function (x) { return x.d < hk; }); var bd = once.length ? once[once.length - 1].d : null;
         if (g.length && bd >= P[0].d) T.push({ k: hk, bas: bas, bd: bd, g: g });
