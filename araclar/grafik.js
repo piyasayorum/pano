@@ -14,6 +14,7 @@
     '.g{background:#111827;border:1px solid #263042;border-radius:16px;padding:14px 14px 10px}.g h3{margin:0;font-size:17px;color:#c5a059}.g .alt{font-size:12px;color:#94a3b8;margin:2px 0 8px}' +
     '.g svg{width:100%;height:auto;display:block}.ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:12.5px;color:#cbd5e1}.ol b{color:#fde68a;margin-right:4px}' +
     '.ozet{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#cbd5e1;margin-top:6px}.ozet b{color:#f8fafc}.not{font-size:11px;color:#64748b;margin-top:6px}' +
+    '.tk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:#fde68a;cursor:pointer}.tk small{color:#94a3b8}.tk input{accent-color:#f59e0b;width:16px;height:16px}.tsat{margin-top:4px}' +
     'html.acik .g{background:#fff;border-color:#e2e8f0}html.acik .ol,html.acik .ozet{color:#334155}html.acik .ozet b{color:#0f172a}';
   document.head.appendChild(css);
   var AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
@@ -34,42 +35,77 @@
       H.forEach(function (r) { if (/^\d{4}-\d{2}-\d{2}$/.test(r[0])) hafta = r[0]; if (String(r[1]).trim() === C.ad && hafta) { var b = num(r[2]); if (b) { var once = F.filter(function (x) { return x.d < hafta; }); if (once.length) oran = b / once[once.length - 1].c; } } });
       if (!oran) throw new Error("oran yok");
       var P = F.slice(-GUN).map(function (x) { return { d: x.d, v: x.c * oran }; });
-      var n = P.length; if (n < 5) throw new Error("veri az");
-      // tepe ve dipler: ±3 gün içinde en yüksek/en düşük olanlar + ayın en yükseği/en düşüğü
-      var piv = [], i, j;
-      var mx = 0, mn = 0; P.forEach(function (p, k) { if (p.v > P[mx].v) mx = k; if (p.v < P[mn].v) mn = k; });
-      for (i = 1; i < n - 1; i++) {
-        var tepe = true, dip = true;
-        for (j = Math.max(0, i - 3); j <= Math.min(n - 1, i + 3); j++) { if (j === i) continue; if (P[j].v >= P[i].v) tepe = false; if (P[j].v <= P[i].v) dip = false; }
-        if (tepe) piv.push({ i: i, t: "tepe" }); if (dip) piv.push({ i: i, t: "dip" });
+      var n0 = P.length; if (n0 < 5) throw new Error("veri az");
+      // haftalık tahminlerimiz: her hafta Başlangıç → Pzt..Cum hedefleri
+      var T = [], hk = null;
+      H.forEach(function (r) { if (/^\d{4}-\d{2}-\d{2}$/.test(r[0])) hk = r[0]; if (!hk || String(r[1]).trim() !== C.ad) return;
+        var bas = num(r[2]); if (!bas) return;
+        var g = [];
+        for (var q = 0; q < 5; q++) { var raw = String(r[3 + q] || ""), v = num(raw.replace(/\(.*\)/, "").trim()); if (v === null) continue; if (Math.abs(v) < 100) v = (g.length ? g[g.length - 1].v : bas) * (1 + v / 100);
+          var dt = new Date(hk + "T12:00:00Z"); dt.setUTCDate(dt.getUTCDate() + q); g.push({ d: dt.toISOString().slice(0, 10), v: v, kapali: /seans yok/i.test(raw) }); }
+        var once = F.filter(function (x) { return x.d < hk; }); var bd = once.length ? once[once.length - 1].d : null;
+        if (g.length && bd >= P[0].d) T.push({ k: hk, bas: bas, bd: bd, g: g });
+      });
+      var O = (R[2] && R[2][V]) || [];
+      var acik = false;
+      try { acik = localStorage.getItem("py_gr_tahmin") === "1"; } catch (e) {}
+      function ciz() {
+        // x ekseni: geçmiş günler + (tahmin açıksa) gelecekteki tahmin günleri
+        var D = P.map(function (p) { return p.d; });
+        if (acik) T.forEach(function (w) { w.g.forEach(function (x) { if (x.d > D[D.length - 1] && !x.kapali) D.push(x.d); }); });
+        D = D.filter(function (d, i) { return D.indexOf(d) === i; }).sort();
+        var n = D.length, ix = function (d) { return D.indexOf(d); };
+        var piv = [], i, j;
+        var mx = 0, mn = 0; P.forEach(function (p, k) { if (p.v > P[mx].v) mx = k; if (p.v < P[mn].v) mn = k; });
+        for (i = 1; i < n0 - 1; i++) {
+          var tepe = true, dip = true;
+          for (j = Math.max(0, i - 3); j <= Math.min(n0 - 1, i + 3); j++) { if (j === i) continue; if (P[j].v >= P[i].v) tepe = false; if (P[j].v <= P[i].v) dip = false; }
+          if (tepe) piv.push({ i: i, t: "tepe" }); if (dip) piv.push({ i: i, t: "dip" });
+        }
+        [[mx, "tepe"], [mn, "dip"]].forEach(function (x) { if (!piv.some(function (p) { return p.i === x[0]; })) piv.push({ i: x[0], t: x[1] }); });
+        piv.forEach(function (p) { p.g = Math.abs(P[p.i].v - (p.t === "tepe" ? P[mn].v : P[mx].v)) + (p.i === mx || p.i === mn ? 1e9 : 0); });
+        piv.sort(function (a, b) { return b.g - a.g; }); piv = piv.slice(0, 5);
+        var W = 760, Hh = 305, pl = 54, pr = 20, pt = 28, pb = 28;
+        var vals = P.map(function (p) { return p.v; }); if (acik) T.forEach(function (w) { w.g.forEach(function (x) { if (ix(x.d) >= 0) vals.push(x.v); }); });
+        var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+        var xs = function (k) { return pl + k * (W - pl - pr) / (n - 1); }, ys = function (v) { return pt + (hi - v) * (Hh - pt - pb) / (hi - lo); };
+        var g = "", k;
+        for (k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" stroke="rgba(148,163,184,.14)"/><text x="' + (pl - 6) + '" y="' + (ys(v) + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + tr(v) + '</text>'; }
+        for (k = 0; k < n; k += Math.max(1, Math.round(n / 6))) g += '<text x="' + xs(k) + '" y="' + (Hh - 10) + '" text-anchor="middle" font-size="11" fill="#64748b">' + gun(D[k]) + '</text>';
+        if (acik && D[D.length - 1] > P[n0 - 1].d) { var X0 = xs(ix(P[n0 - 1].d)); g += '<rect x="' + X0 + '" y="' + pt + '" width="' + (W - pr - X0) + '" height="' + (Hh - pt - pb) + '" fill="rgba(197,160,89,.06)"/><text x="' + (X0 + 6) + '" y="' + (pt + 12) + '" font-size="10.5" fill="#c5a059">Bu hafta →</text>'; }
+        var liste = [];
+        O.forEach(function (o) { var q = -1; P.forEach(function (p, z) { if (p.d <= o.d) q = z; }); if (q < 0 || P[0].d > o.d) return; liste.push({ i: ix(P[q].d), o: o }); });
+        liste.forEach(function (x, q) { var X = xs(x.i); g += '<line x1="' + X + '" x2="' + X + '" y1="' + pt + '" y2="' + (Hh - pb) + '" stroke="rgba(197,160,89,.35)" stroke-dasharray="3 4"/><circle cx="' + X + '" cy="' + (pt - 12) + '" r="8" fill="#c5a059"/><text x="' + X + '" y="' + (pt - 8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#111827">' + (q + 1) + '</text>'; });
+        var path = P.map(function (p, q) { return (q ? "L" : "M") + xs(ix(p.d)).toFixed(1) + " " + ys(p.v).toFixed(1); }).join("");
+        var Xs = xs(ix(P[n0 - 1].d));
+        var alan = path + "L" + Xs + " " + (Hh - pb) + "L" + xs(0) + " " + (Hh - pb) + "Z";
+        g += '<defs><linearGradient id="grG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".25"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><path d="' + alan + '" fill="url(#grG)"/><path d="' + path + '" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round"/>';
+        // tahmin çizgileri (kesikli turuncu): önceki Cuma kapanışından günlük hedeflere
+        var tSat = [];
+        if (acik) T.forEach(function (w) {
+          var pts = [[ix(w.bd), w.bas]].concat(w.g.filter(function (x) { return ix(x.d) >= 0; }).map(function (x) { return [ix(x.d), x.v]; }));
+          if (pts[0][0] < 0) pts.shift(); if (pts.length < 2) return;
+          g += '<path d="' + pts.map(function (p, q) { return (q ? "L" : "M") + xs(p[0]).toFixed(1) + " " + ys(p[1]).toFixed(1); }).join("") + '" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/>';
+          pts.slice(1).forEach(function (p) { g += '<circle cx="' + xs(p[0]) + '" cy="' + ys(p[1]) + '" r="3" fill="#f59e0b"/>'; });
+          var son = w.g[w.g.length - 1], gercek = P.filter(function (p) { return p.d <= son.d && p.d >= w.k; }), gs = gercek.length ? gercek[gercek.length - 1] : null;
+          var bitti = gs && gs.d >= son.d;
+          tSat.push('<li><b style="color:#f59e0b">' + gun(w.k) + ' haftası</b> Cuma hedefimiz ' + tr(son.v) + (bitti ? ' · gerçekleşen ' + tr(gs.v) + ' (' + (gs.v >= son.v ? "+" : "−") + tr(Math.abs(gs.v - son.v)) + ' puan)' : gs ? ' · şu an ' + tr(gs.v) : ' · hafta henüz başlamadı') + '</li>');
+        });
+        piv.forEach(function (p) { var X = xs(ix(P[p.i].d)), Y = ys(P[p.i].v), up = p.t === "tepe", renk = up ? "#86efac" : "#fca5a5";
+          var tx = Math.min(Math.max(X, pl + 40), W - pr - 40);
+          g += '<circle cx="' + X + '" cy="' + Y + '" r="4" fill="' + renk + '"/><text x="' + tx + '" y="' + (up ? Y - 10 : Y + 18) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + renk + '">' + (up ? "▲ " : "▼ ") + tr(P[p.i].v) + ' · ' + gun(P[p.i].d) + '</text>'; });
+        var son = P[n0 - 1], ilk = P[0], deg = (son.v / ilk.v - 1) * 100;
+        g += '<circle cx="' + Xs + '" cy="' + ys(son.v) + '" r="4.5" fill="#f8fafc"/>';
+        el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + ': son 1 ay</h3><div class="alt">Günlük kapanışlar · ' + gun(ilk.d) + ' – ' + gun(son.d) + ' · ▲ tepe ▼ dip · numaralar önemli olaylar</div>' +
+          '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + C.ad + ' son bir ay grafiği">' + g + '</svg>' +
+          (T.length ? '<label class="tk"><input type="checkbox" id="grTk"' + (acik ? " checked" : "") + '> 🎯 Tahminlerimizi de göster <small>(turuncu kesikli çizgi)</small></label>' : "") +
+          (acik && tSat.length ? '<ul class="ol tsat">' + tSat.join("") + '</ul>' : "") +
+          '<div class="ozet"><span>Son kapanış: <b>' + tr(son.v) + '</b></span><span>1 ayda: <b style="color:' + (deg >= 0 ? "#86efac" : "#fca5a5") + '">' + (deg >= 0 ? "+%" : "−%") + Math.abs(deg).toFixed(1).replace(".", ",") + '</b></span><span>Ayın zirvesi: <b>' + tr(P[mx].v) + '</b> (' + gun(P[mx].d) + ')</span><span>Ayın dibi: <b>' + tr(P[mn].v) + '</b> (' + gun(P[mn].d) + ')</span></div>' +
+          (liste.length ? '<ul class="ol">' + liste.map(function (x, q) { return '<li><b>' + (q + 1) + '</b>' + gun(x.o.d) + ': ' + x.o.t + '</li>'; }).join("") + '</ul>' : "") +
+          '<div class="not">Değerler ' + C.fon + ' fonu üzerinden hesaplanır; endeks puanına göre yaklaşıktır.</div></div>';
+        var cb = document.getElementById("grTk"); if (cb) cb.onchange = function () { acik = cb.checked; try { localStorage.setItem("py_gr_tahmin", acik ? "1" : "0"); } catch (e) {} ciz(); };
       }
-      [[mx, "tepe"], [mn, "dip"]].forEach(function (x) { if (!piv.some(function (p) { return p.i === x[0]; })) piv.push({ i: x[0], t: x[1] }); });
-      // en anlamlı 5 noktayı tut (ayın uç noktaları her zaman kalır)
-      piv.forEach(function (p) { p.g = Math.abs(P[p.i].v - (p.t === "tepe" ? P[mn].v : P[mx].v)) + (p.i === mx || p.i === mn ? 1e9 : 0); });
-      piv.sort(function (a, b) { return b.g - a.g; }); piv = piv.slice(0, 5);
-      var W = 760, Hh = 305, pl = 54, pr = 20, pt = 28, pb = 28;
-      var lo = P[mn].v, hi = P[mx].v, pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
-      var xs = function (k) { return pl + k * (W - pl - pr) / (n - 1); }, ys = function (v) { return pt + (hi - v) * (Hh - pt - pb) / (hi - lo); };
-      var g = "", k;
-      for (k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" stroke="rgba(148,163,184,.14)"/><text x="' + (pl - 6) + '" y="' + (ys(v) + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + tr(v) + '</text>'; }
-      for (k = 0; k < n; k += Math.max(1, Math.round(n / 6))) g += '<text x="' + xs(k) + '" y="' + (Hh - 10) + '" text-anchor="middle" font-size="11" fill="#64748b">' + gun(P[k].d) + '</text>';
-      // olaylar
-      var O = (R[2] && R[2][V]) || [], liste = [];
-      O.forEach(function (o) { var ix = -1; P.forEach(function (p, q) { if (p.d <= o.d) ix = q; }); if (ix < 0 || P[0].d > o.d) return; liste.push({ i: ix, o: o }); });
-      liste.forEach(function (x, q) { var X = xs(x.i); g += '<line x1="' + X + '" x2="' + X + '" y1="' + pt + '" y2="' + (Hh - pb) + '" stroke="rgba(197,160,89,.35)" stroke-dasharray="3 4"/><circle cx="' + X + '" cy="' + (pt - 12) + '" r="8" fill="#c5a059"/><text x="' + X + '" y="' + (pt - 8) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#111827">' + (q + 1) + '</text>'; });
-      var path = P.map(function (p, q) { return (q ? "L" : "M") + xs(q).toFixed(1) + " " + ys(p.v).toFixed(1); }).join("");
-      var alan = path + "L" + xs(n - 1) + " " + (Hh - pb) + "L" + xs(0) + " " + (Hh - pb) + "Z";
-      g += '<defs><linearGradient id="grG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".25"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><path d="' + alan + '" fill="url(#grG)"/><path d="' + path + '" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round"/>';
-      piv.forEach(function (p) { var X = xs(p.i), Y = ys(P[p.i].v), up = p.t === "tepe", renk = up ? "#86efac" : "#fca5a5";
-        var tx = Math.min(Math.max(X, pl + 40), W - pr - 40);
-        g += '<circle cx="' + X + '" cy="' + Y + '" r="4" fill="' + renk + '"/><text x="' + tx + '" y="' + (up ? Y - 10 : Y + 18) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + renk + '">' + (up ? "▲ " : "▼ ") + tr(P[p.i].v) + ' · ' + gun(P[p.i].d) + '</text>'; });
-      var son = P[n - 1], ilk = P[0], deg = (son.v / ilk.v - 1) * 100;
-      g += '<circle cx="' + xs(n - 1) + '" cy="' + ys(son.v) + '" r="4.5" fill="#f8fafc"/>';
-      el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + ': son 1 ay</h3><div class="alt">Günlük kapanışlar · ' + gun(ilk.d) + ' – ' + gun(son.d) + ' · ▲ tepe ▼ dip · numaralar önemli olaylar</div>' +
-        '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + C.ad + ' son bir ay grafiği">' + g + '</svg>' +
-        '<div class="ozet"><span>Son kapanış: <b>' + tr(son.v) + '</b></span><span>1 ayda: <b style="color:' + (deg >= 0 ? "#86efac" : "#fca5a5") + '">' + (deg >= 0 ? "+%" : "−%") + Math.abs(deg).toFixed(1).replace(".", ",") + '</b></span><span>Ayın zirvesi: <b>' + tr(P[mx].v) + '</b> (' + gun(P[mx].d) + ')</span><span>Ayın dibi: <b>' + tr(P[mn].v) + '</b> (' + gun(P[mn].d) + ')</span></div>' +
-        (liste.length ? '<ul class="ol">' + liste.map(function (x, q) { return '<li><b>' + (q + 1) + '</b>' + gun(x.o.d) + ': ' + x.o.t + '</li>'; }).join("") + '</ul>' : "") +
-        '<div class="not">Değerler ' + C.fon + ' fonu üzerinden hesaplanır; endeks puanına göre yaklaşıktır.</div></div>';
+      ciz();
     })
     .catch(function () { el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + '</h3><div class="alt">Grafik şu an yüklenemedi.</div></div>'; });
 })();
