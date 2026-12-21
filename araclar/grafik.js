@@ -47,7 +47,7 @@
       // en anlamlı 5 noktayı tut (ayın uç noktaları her zaman kalır)
       piv.forEach(function (p) { p.g = Math.abs(P[p.i].v - (p.t === "tepe" ? P[mn].v : P[mx].v)) + (p.i === mx || p.i === mn ? 1e9 : 0); });
       piv.sort(function (a, b) { return b.g - a.g; }); piv = piv.slice(0, 5);
-      var W = 760, Hh = 330, pl = 54, pr = 20, pt = 30, pb = 30;
+      var W = 760, Hh = 305, pl = 54, pr = 20, pt = 28, pb = 28;
       var lo = P[mn].v, hi = P[mx].v, pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
       var xs = function (k) { return pl + k * (W - pl - pr) / (n - 1); }, ys = function (v) { return pt + (hi - v) * (Hh - pt - pb) / (hi - lo); };
       var g = "", k;
