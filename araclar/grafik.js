@@ -132,3 +132,32 @@
     })
     .catch(function () { el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + '</h3><div class="alt">Grafik şu an yüklenemedi.</div></div>'; });
 })();
+/* v5: Hostinger bölümü grafiğin boyuna göre uzasın (pano ile aynı yöntem; yazılar üst üste binmesin) */
+(function () {
+  function sigdir() {
+    try {
+      const P = window.parent; if (!P || P === window) return;
+      const f = window.frameElement || [...P.document.querySelectorAll("iframe")].find(x => x.contentWindow === window); if (!f) return; // v382
+      const gcs = x => P.getComputedStyle(x);
+      const e = f.closest(".layout-element"), bl = e && e.parentElement; if (!bl || gcs(bl).display !== "grid") return;
+      if (bl.dataset.pyW !== String(P.innerWidth)) { bl.dataset.pyW = String(P.innerWidth); bl.style.gridTemplateRows = ""; bl.dataset.pyRows = gcs(bl).gridTemplateRows; bl.dataset.pyHam = bl.style.getPropertyValue("--grid-template-rows") || ""; bl.dataset.pyEk = "{}"; }
+      const kok = bl.dataset.pyRows.split(" ").map(parseFloat); if (!kok.length || kok.some(isNaN)) return;
+      const gr = gcs(e).gridRow.split("/").map(x => parseInt(x)); const bas = gr[0] - 1, son = (isNaN(gr[1]) ? gr[0] + 1 : gr[1]) - 1;
+      if (!(bas >= 0) || son <= bas || son > kok.length) return;
+      [e, f.parentElement].forEach(x => { if (x && x !== bl) { x.style.height = "auto"; x.style.minHeight = "0"; } });
+      // v385: aynı bölümde birden çok çerçeve olabilir — her çerçeve kendi ihtiyacını ortak listeye yazar, satırlar hepsine göre birlikte hesaplanır (titreme olmasın)
+      const h = f.getBoundingClientRect().height, var_ = kok.slice(bas, son).reduce((t, v) => t + v, 0);
+      const id = (f.parentElement && f.parentElement.id) || "f" + bas;
+      let ek = {}; try { ek = JSON.parse(bl.dataset.pyEk || "{}"); } catch (x) {}
+      const d0 = h > var_ + 2 ? Math.round(h - var_) : 0;
+      if (!ek[id] || ek[id][0] !== son - 1 || Math.abs(ek[id][1] - d0) > 2) { ek[id] = [son - 1, d0]; bl.dataset.pyEk = JSON.stringify(ek); }
+      const yeni = kok.slice(), satirEk = {};
+      Object.values(ek).forEach(([r, dd]) => { satirEk[r] = Math.max(satirEk[r] || 0, dd); });
+      let top = 0; Object.keys(satirEk).forEach(r => { yeni[r] += satirEk[r]; top += satirEk[r]; });
+      const L = yeni.length - 1; if (top > 0 && !(L in satirEk) && /fr/.test(bl.dataset.pyHam || "")) yeni[L] = Math.max(16, kok[L] - top);
+      const css = yeni.map(v => v.toFixed(1) + "px").join(" ");
+      if (bl.style.gridTemplateRows !== css) bl.style.gridTemplateRows = css;
+    } catch (e) {}
+  }
+  setInterval(sigdir, 800);
+})();
