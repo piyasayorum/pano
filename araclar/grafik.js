@@ -4,8 +4,16 @@
    Olaylar: araclar/olaylar.json (elle güncellenir). */
 (function () {
   var SHEET = "1NNWuWoloRnfT0Cb15yoi-6WQwolKv03jHlMxRFu1UnY";
-  var CFG = { ndx: { col: 0, ad: "Nasdaq 100", fon: "QQQ" }, spx: { col: 7, ad: "S&P 500", fon: "SPY" } };
-  var sc = document.currentScript, V = (sc.getAttribute("data-v") || "ndx").toLowerCase(), C = CFG[V] || CFG.ndx;
+  // v2: tüm varlıklar. kaynak: "fon" (fon fiyatı → haftalık Başlangıç ile endekse çevrilir), "dogru" (fiyatın kendisi), "egri" (Hazine 10Y), "gram", "hisse"
+  var CFG = {
+    ndx: { col: 0, ad: "Nasdaq 100", fon: "QQQ", dec: 0 }, spx: { col: 7, ad: "S&P 500", fon: "SPY", dec: 0 },
+    gold: { col: 1, ad: "Ons Altın", dogru: 1, dec: 0, on: "$" }, silver: { col: 8, ad: "Gümüş", fon: "SLV", dec: 2, on: "$" },
+    dxy: { col: 3, ad: "Dolar Endeksi", fon: "UUP", dec: 2 }, oil: { col: 5, ad: "Ham Petrol", fon: "USO", dec: 2, on: "$" },
+    btc: { col: 4, ad: "Bitcoin", dogru: 1, dec: 0, on: "$" }, us10y: { egri: 1, ad: "ABD 10Y Tahvil", dec: 2, son: "%" },
+    gram: { gram: 1, ad: "Gram Altın", tahminAd: "Ons Altın", dec: 0, son: " ₺" }
+  };
+  var sc = document.currentScript, V = (sc.getAttribute("data-v") || "ndx").toLowerCase(), C = CFG[V];
+  if (!C) C = { hisse: V.toUpperCase(), ad: sc.getAttribute("data-ad") || V.toUpperCase(), dec: 2, on: "$" }; // hisse senedi (Hisseler sekmesi)
   var GUN = +(sc.getAttribute("data-gun") || 23);
   var el = document.getElementById("gr") || (function () { var d = document.createElement("div"); d.id = "gr"; sc.parentNode.insertBefore(d, sc); return d; })();
   try { var cs = document.createElement("meta"); cs.name = "color-scheme"; cs.content = "dark"; document.head.appendChild(cs); var tm = function (t) { document.documentElement.classList.toggle("acik", t === "acik"); cs.content = t === "acik" ? "light" : "dark"; }; tm(localStorage.getItem("py_tema")); window.addEventListener("message", function (e) { if (e.data && e.data.pyTema) tm(e.data.pyTema); }); } catch (e) {}
@@ -20,28 +28,41 @@
   var AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   function num(s) { var v = parseFloat(String(s == null ? "" : s).replace(/\./g, function (m, i, t) { return /,/.test(t) ? "" : "."; }).replace(",", ".")); return isFinite(v) ? v : null; }
   function csv(t) { return t.trim().split("\n").map(function (l) { var a = [], m, re = /"([^"]*)"/g; while ((m = re.exec(l))) a.push(m[1]); return a; }); }
-  function tr(v) { return Math.round(v).toLocaleString("tr-TR"); }
+  function tr(v) { return (C.on || "") + Number(v).toLocaleString("tr-TR", { minimumFractionDigits: C.dec, maximumFractionDigits: C.dec }) + (C.son || ""); }
+  function trY(v) { return Number(v).toLocaleString("tr-TR", { minimumFractionDigits: C.dec, maximumFractionDigits: C.dec }); }
   function gun(d) { var p = d.split("-"); return +p[2] + " " + AY[+p[1] - 1]; }
   function getir(q) { return fetch("https://docs.google.com/spreadsheets/d/" + SHEET + "/gviz/tq?tqx=out:csv&headers=0&" + q + "&_=" + Date.now()).then(function (r) { return r.text(); }); }
   el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + ': son 1 ay</h3><div class="alt">Yükleniyor…</div></div>';
 
-  Promise.all([getir("sheet=Fiyatlar"), getir("gid=0"), fetch("https://piyasayorum.github.io/pano/araclar/olaylar.json?_=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).catch(function () { return {}; })])
+  Promise.all([getir("sheet=" + (C.egri ? "Egri" : C.hisse ? "Hisseler" : "Fiyatlar")), getir("gid=0"), fetch("https://piyasayorum.github.io/pano/araclar/olaylar.json?_=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).catch(function () { return {}; })])
     .then(function (R) {
       // fon kapanışları (en yeniden eskiye gelir)
-      var F = csv(R[0]).map(function (r) { return { d: r[C.col * 3], c: num(r[C.col * 3 + 1]) }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.c; });
+      var F, oran = 1, rows = csv(R[0]);
+      if (C.egri) F = rows.map(function (r) { return { d: r[0], c: num(r[2]) }; });
+      else if (C.hisse) { var hi0 = rows[0] ? rows[0].indexOf(C.hisse) : -1; F = hi0 < 0 ? [] : rows.slice(1).map(function (r) { return { d: r[0], c: num(r[hi0]) }; }); }
+      else if (C.gram) { var U = rows.map(function (r) { return { d: r[18], c: num(r[19]) }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.c; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+        var kur = function (d) { var k = null; U.forEach(function (u) { if (u.d <= d) k = u.c; }); return k || (U.length ? U[0].c : null); };
+        F = rows.map(function (r) { var d = r[3], g = num(r[4]), k = kur(d); return { d: d, c: g && k ? g * k / 31.1035 : null }; }); C.kur = kur; }
+      else F = rows.map(function (r) { return { d: r[C.col * 3], c: num(r[C.col * 3 + 1]) }; });
+      F = F.filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.c; });
       F.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
-      // endeks çevirisi: haftalık tablodaki en son "Başlangıç" ÷ o haftadan önceki son fon kapanışı
-      var H = csv(R[1]), hafta = null, oran = null;
-      H.forEach(function (r) { if (/^\d{4}-\d{2}-\d{2}$/.test(r[0])) hafta = r[0]; if (String(r[1]).trim() === C.ad && hafta) { var b = num(r[2]); if (b) { var once = F.filter(function (x) { return x.d < hafta; }); if (once.length) oran = b / once[once.length - 1].c; } } });
-      if (!oran) throw new Error("oran yok");
-      var P = F.slice(-GUN).map(function (x) { return { d: x.d, v: x.c * oran }; });
+      var H = csv(R[1]), hafta = null;
+      if (C.fon) {
+        // endeks çevirisi: haftalık tablodaki en son "Başlangıç" ÷ o haftadan önceki son fon kapanışı
+        oran = null;
+        H.forEach(function (r) { if (/^\d{4}-\d{2}-\d{2}$/.test(r[0])) hafta = r[0]; if (String(r[1]).trim() === C.ad && hafta) { var b = num(r[2]); if (b) { var once = F.filter(function (x) { return x.d < hafta; }); if (once.length) oran = b / once[once.length - 1].c; } } });
+        if (!oran) throw new Error("oran yok");
+      }
+      var sonT = F.length ? new Date(F[F.length - 1].d + "T12:00:00Z") : new Date(); sonT.setUTCDate(sonT.getUTCDate() - 31); var basT = sonT.toISOString().slice(0, 10);
+      var P = F.filter(function (x) { return x.d >= basT; }).map(function (x) { return { d: x.d, v: x.c * oran }; });
       var n0 = P.length; if (n0 < 5) throw new Error("veri az");
       // haftalık tahminlerimiz: her hafta Başlangıç → Pzt..Cum hedefleri
       var T = [], hk = null;
-      H.forEach(function (r) { if (/^\d{4}-\d{2}-\d{2}$/.test(r[0])) hk = r[0]; if (!hk || String(r[1]).trim() !== C.ad) return;
+      H.forEach(function (r) { if (/^\d{4}-\d{2}-\d{2}$/.test(r[0])) hk = r[0]; if (!hk || C.hisse || String(r[1]).trim() !== (C.tahminAd || C.ad)) return;
         var bas = num(r[2]); if (!bas) return;
+        var once0 = F.filter(function (x) { return x.d < hk; }), carp = C.gram && once0.length ? C.kur(once0[once0.length - 1].d) / 31.1035 : 1; bas *= carp;
         var g = [];
-        for (var q = 0; q < 5; q++) { var raw = String(r[3 + q] || ""), v = num(raw.replace(/\(.*\)/, "").trim()); if (v === null) continue; if (Math.abs(v) < 100) v = (g.length ? g[g.length - 1].v : bas) * (1 + v / 100);
+        for (var q = 0; q < 5; q++) { var raw = String(r[3 + q] || ""), v = num(raw.replace(/\(.*\)/, "").trim()); if (v === null) continue; if (!C.egri && Math.abs(v) < 100 && !(C.dec && Math.abs(v) > 3)) v = (g.length ? g[g.length - 1].v : bas) * (1 + v / 100); else v = v * carp;
           var dt = new Date(hk + "T12:00:00Z"); dt.setUTCDate(dt.getUTCDate() + q); g.push({ d: dt.toISOString().slice(0, 10), v: v, kapali: /seans yok/i.test(raw) }); }
         var once = F.filter(function (x) { return x.d < hk; }); var bd = once.length ? once[once.length - 1].d : null;
         if (g.length && bd >= P[0].d) T.push({ k: hk, bas: bas, bd: bd, g: g });
@@ -65,12 +86,12 @@
         [[mx, "tepe"], [mn, "dip"]].forEach(function (x) { if (!piv.some(function (p) { return p.i === x[0]; })) piv.push({ i: x[0], t: x[1] }); });
         piv.forEach(function (p) { p.g = Math.abs(P[p.i].v - (p.t === "tepe" ? P[mn].v : P[mx].v)) + (p.i === mx || p.i === mn ? 1e9 : 0); });
         piv.sort(function (a, b) { return b.g - a.g; }); piv = piv.slice(0, 5);
-        var W = 760, Hh = 305, pl = 54, pr = 20, pt = 28, pb = 28;
+        var W = Math.max(600, Math.round(el.clientWidth || 760)), Hh = 305, pl = 58, pr = 20, pt = 28, pb = 28;
         var vals = P.map(function (p) { return p.v; }); if (acik) T.forEach(function (w) { w.g.forEach(function (x) { if (ix(x.d) >= 0) vals.push(x.v); }); });
         var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
         var xs = function (k) { return pl + k * (W - pl - pr) / (n - 1); }, ys = function (v) { return pt + (hi - v) * (Hh - pt - pb) / (hi - lo); };
         var g = "", k;
-        for (k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" stroke="rgba(148,163,184,.14)"/><text x="' + (pl - 6) + '" y="' + (ys(v) + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + tr(v) + '</text>'; }
+        for (k = 0; k <= 4; k++) { var v = lo + (hi - lo) * k / 4; g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" stroke="rgba(148,163,184,.14)"/><text x="' + (pl - 6) + '" y="' + (ys(v) + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + trY(v) + '</text>'; }
         for (k = 0; k < n; k += Math.max(1, Math.round(n / 6))) g += '<text x="' + xs(k) + '" y="' + (Hh - 10) + '" text-anchor="middle" font-size="11" fill="#64748b">' + gun(D[k]) + '</text>';
         if (acik && D[D.length - 1] > P[n0 - 1].d) { var X0 = xs(ix(P[n0 - 1].d)); g += '<rect x="' + X0 + '" y="' + pt + '" width="' + (W - pr - X0) + '" height="' + (Hh - pt - pb) + '" fill="rgba(197,160,89,.06)"/><text x="' + (X0 + 6) + '" y="' + (pt + 12) + '" font-size="10.5" fill="#c5a059">Bu hafta →</text>'; }
         var liste = [];
@@ -102,7 +123,7 @@
           (acik && tSat.length ? '<ul class="ol tsat">' + tSat.join("") + '</ul>' : "") +
           '<div class="ozet"><span>Son kapanış: <b>' + tr(son.v) + '</b></span><span>1 ayda: <b style="color:' + (deg >= 0 ? "#86efac" : "#fca5a5") + '">' + (deg >= 0 ? "+%" : "−%") + Math.abs(deg).toFixed(1).replace(".", ",") + '</b></span><span>Ayın zirvesi: <b>' + tr(P[mx].v) + '</b> (' + gun(P[mx].d) + ')</span><span>Ayın dibi: <b>' + tr(P[mn].v) + '</b> (' + gun(P[mn].d) + ')</span></div>' +
           (liste.length ? '<ul class="ol">' + liste.map(function (x, q) { return '<li><b>' + (q + 1) + '</b>' + gun(x.o.d) + ': ' + x.o.t + '</li>'; }).join("") + '</ul>' : "") +
-          '<div class="not">Değerler ' + C.fon + ' fonu üzerinden hesaplanır; endeks puanına göre yaklaşıktır.</div></div>';
+          '<div class="not">' + (C.fon ? 'Değerler ' + C.fon + ' fonu üzerinden hesaplanır; yaklaşıktır.' : C.egri ? 'Kaynak: ABD Hazinesi günlük getiri verisi.' : C.gram ? 'Ons altın ve Dolar/TL kapanışlarından hesaplanır; yaklaşıktır.' : 'Günlük kapanış fiyatları.') + '</div></div>';
         var cb = document.getElementById("grTk"); if (cb) cb.onchange = function () { acik = cb.checked; try { localStorage.setItem("py_gr_tahmin", acik ? "1" : "0"); } catch (e) {} ciz(); };
       }
       ciz();
