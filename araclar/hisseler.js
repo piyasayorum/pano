@@ -1,4 +1,4 @@
-/* PiyasaYorum hisse kartları v3 — Hostinger'daki kısa koddan çağrılır; liste bu dosyadan yönetilir.
+/* PiyasaYorum hisse kartları v4 — Hostinger'daki kısa koddan çağrılır; liste bu dosyadan yönetilir.
    Kullanım: <div id="h"></div><script src="https://piyasayorum.github.io/pano/araclar/hisseler.js"></script> */
 (function () {
   try { var cs = document.createElement("meta"); cs.name = "color-scheme"; cs.content = "dark"; document.head.appendChild(cs); document.documentElement.style.colorScheme = "dark"; var tm = function (t) { document.documentElement.style.colorScheme = t === "acik" ? "light" : "dark"; cs.content = t === "acik" ? "light" : "dark"; }; try { tm(localStorage.getItem("py_tema")); } catch (e) {} window.addEventListener("message", function (e) { if (e.data && e.data.pyTema) tm(e.data.pyTema); }); } catch (e) {} // v4: renk şeması sitenin temasıyla aynı (kutunun arkası beyaz/siyah bant olmasın)
@@ -12,7 +12,9 @@
     ["SPCX", "SpaceX", "Uzay ve uydu interneti", "Yeniden kullanılabilir roketleri ve Starlink uydu interneti ile uzay sektörünün lideri.", "/spacex-hisse-yorum"],
     ["TSLA", "Tesla", "Elektrikli araç ve enerji", "Elektrikli araçlar, enerji depolama ve robotaksi projeleriyle öne çıkan otomobil ve teknoloji şirketi.", "/tesla-hisse-yorum"],
     ["META", "Meta", "Sosyal medya", "Facebook, Instagram ve WhatsApp'ın sahibi; reklam gelirleri ve yapay zekâ yatırımlarıyla izleniyor.", "/meta-hisse-yorum"],
-    ["AVGO", "Broadcom", "Yarı iletken", "Ağ çipleri ve büyük teknoloji şirketlerine özel yapay zekâ çipleri üreten yarı iletken ve yazılım şirketi.", "/broadcom-hisse-yorum"]
+    ["AVGO", "Broadcom", "Yarı iletken", "Ağ çipleri ve büyük teknoloji şirketlerine özel yapay zekâ çipleri üreten yarı iletken ve yazılım şirketi.", "/broadcom-hisse-yorum"],
+    ["SMH", "SMH Çip Fonu", "Yarı iletken ETF", "Nvidia, TSMC ve Broadcom gibi en büyük 25 civarı çip şirketini tek fonda toplayan ETF; büyük şirketler daha ağır.", "/smh-etf-yorum"],
+    ["SOXX", "SOXX Çip Fonu", "Yarı iletken ETF", "AMD, Broadcom, Micron ve Nvidia gibi 30 çip şirketini, tek şirkete fazla ağırlık vermeden izleyen ETF.", "/soxx-etf-yorum"]
   ];
   var sc = document.currentScript;
   var el = document.getElementById("h") || (function () { var d = document.createElement("div"); d.id = "h"; sc.parentNode.insertBefore(d, sc); return d; })();
