@@ -1,6 +1,7 @@
-/* PiyasaYorum hisse kartları v2 — Hostinger'daki kısa koddan çağrılır; liste bu dosyadan yönetilir.
+/* PiyasaYorum hisse kartları v3 — Hostinger'daki kısa koddan çağrılır; liste bu dosyadan yönetilir.
    Kullanım: <div id="h"></div><script src="https://piyasayorum.github.io/pano/araclar/hisseler.js"></script> */
 (function () {
+  try { var cs = document.createElement("meta"); cs.name = "color-scheme"; cs.content = "dark"; document.head.appendChild(cs); document.documentElement.style.colorScheme = "dark"; } catch (e) {} // v3: site koyu; kutunun arkası beyaz görünmesin
   var L = [
     ["AAPL", "Apple", "Telefon ve hizmetler", "iPhone satışları ile App Store ve iCloud gibi hizmet gelirleriyle dünyanın en değerli şirketlerinden biri.", "/apple-hisse-yorum"],
     ["NVDA", "Nvidia", "Yapay zekâ çipleri", "Yapay zekâ veri merkezlerinin çip ve yazılım altyapısını sağlıyor; Nasdaq'ın yönünü en çok etkileyen hisselerden.", "/nvidia-hisse-yorum"],

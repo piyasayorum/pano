@@ -1,10 +1,11 @@
-/* PiyasaYorum özet parçası v2 — Hostinger kutusuna konan kısa koddan çağrılır.
+/* PiyasaYorum özet parçası v3 — Hostinger kutusuna konan kısa koddan çağrılır.
    İçerik ozet.json'dan gelir; görünüm bu dosyadan yönetilir (Hostinger'da kod değiştirmeye gerek kalmaz).
    Kullanım: <div id="o"></div><script src="https://piyasayorum.github.io/pano/araclar/ozet.js" data-v="spx" data-b="seviye"></script>
    data-b: seviye | sss (tüm sorular, açılır) | ne_olur | ne_kadar | nedir */
 (function () {
   var sc = document.currentScript, V = sc.getAttribute("data-v") || "ndx", B = sc.getAttribute("data-b") || "seviye";
   var el = document.getElementById("o") || (function () { var d = document.createElement("div"); d.id = "o"; sc.parentNode.insertBefore(d, sc); return d; })();
+  try { var cs = document.createElement("meta"); cs.name = "color-scheme"; cs.content = "dark"; document.head.appendChild(cs); document.documentElement.style.colorScheme = "dark"; } catch (e) {} // v3: site koyu; kutunun arkası beyaz görünmesin
   var css = document.createElement("style");
   css.textContent = 'html,body{margin:0;background:transparent;font-family:"Karla",system-ui,-apple-system,"Segoe UI",sans-serif;color:#e2e8f0}' +
     '.k{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:700px){.k{grid-template-columns:1fr}}' +
