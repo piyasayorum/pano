@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiyasaYorum</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #yk { min-height: 160px; display: grid; place-items: center; text-align: center; color: #94a3b8; font: 600 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 20px; }
+  #yk b { display: block; color: #fde68a; font-size: 18px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div id="yk"><div><b>☀️ PiyasaYorum</b>Piyasa hava durumu yükleniyor…</div></div>
+<script>
+/* PiyasaYorum YÜKLEYİCİ v5 (kart) — panonun küçük görünümünü GitHub'dan çeker. Bu kodu değiştirmenize gerek yoktur. */
+(function () {
+  var MOD = "lig";
+  var ADRESLER = [
+    "https://piyasayorum.github.io/pano/index.html",
+    "https://cdn.jsdelivr.net/gh/piyasayorum/pano@main/index.html"
+  ];
+  var bitti = false;
+  function uygun(k) { return typeof k === "string" && k.indexOf("APP_VERSION") > 0 && /<script/i.test(k); }
+  var BOY = "(function(){var f=window.frameElement;if(!f)return;function s(){var d=document,b=d.getElementById('miniKart'),h=b?Math.ceil(b.getBoundingClientRect().height)+4:Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);if(h>40&&h<30000&&Math.abs(f.offsetHeight-h)>4){f.style.height=h+'px';}}setInterval(s,700);s();})();";
+  function yaz(kod) {
+    if (bitti) return; bitti = true;
+    try { localStorage.setItem("py_yukleyici_kod", kod); } catch (e) {}
+    var h = kod.indexOf("<head>");
+    var ek = "<script>window.PY_MINI=\"" + MOD + "\";<\/script>";
+    kod = h >= 0 ? kod.slice(0, h + 6) + ek + kod.slice(h + 6) : ek + kod;
+    var b = kod.lastIndexOf("</body>");
+    if (b > 0) kod = kod.slice(0, b) + "<script>" + BOY + "<\/script>" + kod.slice(b);
+    document.open(); document.write(kod); document.close();
+  }
+  function yedek() {
+    if (bitti) return;
+    var k = null; try { k = localStorage.getItem("py_yukleyici_kod"); } catch (e) {}
+    if (uygun(k)) yaz(k);
+    else document.getElementById("yk").innerHTML = "<div><b>☀️ PiyasaYorum</b><a href='/piyasa-durumu' target='_top' style='color:#fde68a'>Piyasa Durumu →</a></div>";
+  }
+  function dene(i) {
+    if (i >= ADRESLER.length) return yedek();
+    fetch(ADRESLER[i] + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+      .then(function (t) { if (uygun(t)) yaz(t); else dene(i + 1); })
+      .catch(function () { dene(i + 1); });
+  }
+  dene(0);
+  setTimeout(yedek, 15000);
+})();
+</script>
+</body>
+</html>
