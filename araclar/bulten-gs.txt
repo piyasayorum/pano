@@ -1,0 +1,82 @@
+/* ---------- v21: Haftalık / günlük / aylık e-posta bülteni ----------
+   Abone formu: e-posta + KVKK onayı + "Hangi içerikler?" + "Ne sıklıkla?". Otomatik gönderim: bultenZamanla (bir kez çalıştırılır).
+   Gmail günlük gönderim sınırı vardır (ücretsiz hesapta ~100 alıcı). */
+const BULTEN_ICERIK = ["Haftanın Havası (8 piyasa için haftalık beklentimiz)", "10.000 Dolarlık Portföylerimizin karnesi", "Senaryo Barometresi (önümüzdeki aylar)"];
+const BULTEN_SIKLIK = ["Haftalık (Pazartesi sabahı)", "Günlük (her iş günü sabahı)", "Aylık (her ayın ilk iş günü)"];
+function bultenKurulum() {
+  const ss = tablo_(), pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty("bulten_form")) { Logger.log("Form zaten var: " + pr.getProperty("bulten_form")); return; }
+  const f = FormApp.create("PiyasaYorum Bülten");
+  f.setDescription("PiyasaYorum.com bülteni: haftalık beklentilerimiz, 10.000 dolarlık örnek portföylerimizin karnesi ve senaryo ihtimalleri. Ücretsizdir; istediğiniz an çıkabilirsiniz.");
+  f.addTextItem().setTitle("E-posta adresiniz").setRequired(true).setValidation(FormApp.createTextValidation().requireTextIsEmail().build());
+  f.addCheckboxItem().setTitle("KVKK onayı").setChoiceValues(["E-posta adresimin yalnızca PiyasaYorum bülteni göndermek amacıyla işlenmesini kabul ediyorum."]).setRequired(true);
+  f.setConfirmationMessage("Teşekkürler! İlk bülteniniz seçtiğiniz sıklıkta gelecek.");
+  f.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  pr.setProperty("bulten_form", f.getPublishedUrl()); pr.setProperty("bulten_form_id", f.getId());
+  bultenFormGuncelle(); Logger.log("Bülten abone formu: " + f.getPublishedUrl());
+}
+function bultenFormGuncelle() { // mevcut forma içerik ve sıklık sorularını ekler (bir kez)
+  const id = PropertiesService.getScriptProperties().getProperty("bulten_form_id"); if (!id) { Logger.log("Form yok"); return; }
+  const f = FormApp.openById(id); if (f.getItems().some(i => i.getTitle().indexOf("Hangi içerikleri") === 0)) { Logger.log("Sorular zaten var"); return; }
+  f.setTitle("PiyasaYorum Bülten"); f.setDescription("PiyasaYorum.com bülteni: haftalık beklentilerimiz, 10.000 dolarlık örnek portföylerimizin karnesi ve senaryo ihtimalleri. Ücretsizdir; istediğiniz an çıkabilirsiniz.");
+  f.addCheckboxItem().setTitle("Hangi içerikleri almak istersiniz?").setChoiceValues(BULTEN_ICERIK).setRequired(true);
+  f.addMultipleChoiceItem().setTitle("Ne sıklıkla gelsin?").setChoiceValues(BULTEN_SIKLIK).setRequired(true);
+  f.setConfirmationMessage("Teşekkürler! İlk bülteniniz seçtiğiniz sıklıkta gelecek.");
+  Logger.log("Forma içerik ve sıklık soruları eklendi.");
+}
+function bultenAboneler_() { // [{e, icerik:[0,1,2], siklik:"haftalik"|"gunluk"|"aylik"}]
+  const id = PropertiesService.getScriptProperties().getProperty("bulten_form_id"); if (!id) return [];
+  const sh = tablo_().getSheets().find(s => { try { return s.getFormUrl() && s.getFormUrl().indexOf(id) >= 0; } catch (e) { return false; } }); if (!sh) return [];
+  const V = sh.getDataRange().getValues(), H = V[0].map(String), iE = H.findIndex(h => h.indexOf("E-posta") === 0), iI = H.findIndex(h => h.indexOf("Hangi içerikleri") === 0), iS = H.findIndex(h => h.indexOf("Ne sıklıkla") === 0);
+  const cik = (sekme_("BultenCikis").getDataRange().getValues() || []).map(r => String(r[0] || "").trim().toLowerCase());
+  const son = {}; V.slice(1).forEach(r => { const e = String(r[iE] || "").trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || cik.indexOf(e) >= 0) return;
+    const ic = iI >= 0 && r[iI] ? BULTEN_ICERIK.map((t, j) => String(r[iI]).indexOf(t) >= 0 ? j : -1).filter(j => j >= 0) : [0, 1, 2], sk = iS >= 0 ? String(r[iS] || "") : "";
+    son[e] = { e: e, icerik: ic.length ? ic : [0, 1, 2], siklik: sk.indexOf("Günlük") === 0 ? "gunluk" : sk.indexOf("Aylık") === 0 ? "aylik" : "haftalik" }; });
+  return Object.keys(son).map(k => son[k]);
+}
+function bultenPortfoy_() { // 10.000 $ portföyleri: son gün, son hafta, son ay
+  const V = sekme_("Hisseler").getDataRange().getDisplayValues(); if (V.length < 30) return null; const H = V[0];
+  const S = {}; H.forEach((h, j) => { if (j) S[h] = {}; }); const gunler = [];
+  V.slice(1).forEach(r => { const d = String(r[0]).trim(); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; H.forEach((h, j) => { if (!j) return; const v = parseFloat(String(r[j]).replace(",", ".")); if (isFinite(v) && v > 0) S[h][d] = v; }); if (S.QQQ && S.QQQ[d]) gunler.push(d); });
+  gunler.sort(); const bugun = Utilities.formatDate(new Date(), "Europe/Istanbul", "yyyy-MM-dd"), G = gunler.filter(d => d < bugun); if (G.length < 25) return null;
+  const KOD = { spx: "SPY", ndx: "QQQ", gold: "XAU/USD", us10y: "IEF", btc: "BTC/USD" };
+  const fiyat = (id, d) => { if (id === "nakit") return 1; const s = S[KOD[id] || id]; if (!s) return null; let v = null; Object.keys(s).sort().forEach(k => { if (k <= d) v = s[k]; }); return v; };
+  const PF = [["Dengeli Portföy", { AAPL: 20, MSFT: 15, NVDA: 10, spx: 25, gold: 15, us10y: 15 }], ["Korunma Portföyü", { nakit: 25, SHV: 25, XLV: 20, XLP: 15, XLU: 15 }], ["Atak Portföyü", { ANT: 25, SPCX: 20, SMH: 25, NVDA: 15, btc: 15 }], ["Nasdaq 100 (karşılaştırma)", { ndx: 100 }]];
+  const getiri = (w, a, b) => { let t = 0, top = 0; Object.keys(w).forEach(id => { let x = fiyat(id, a); const y = fiyat(id, b); if (x === null && y !== null) x = y; if (x && y) { t += w[id] * y / x; top += w[id]; } }); return top ? (t / top - 1) * 100 : null; };
+  const son = G[G.length - 1], d1 = G[G.length - 2], d5 = G[G.length - 6], d22 = G[G.length - 23];
+  return { son: son, satir: PF.map(p => ({ ad: p[0], gun: getiri(p[1], d1, son), hafta: getiri(p[1], d5, son), ay: getiri(p[1], d22, son), deger: 10000 * (1 + (getiri(p[1], d22, son) || 0) / 100) })) };
+}
+function bultenHtml_(icerik, siklik) {
+  icerik = icerik || [0, 1, 2]; const ss = tablo_(), tz = "Europe/Istanbul", now = new Date(), gun = (now.getDay() + 6) % 7, pzt = new Date(now.getTime() - gun * 864e5), key = Utilities.formatDate(pzt, tz, "yyyy-MM-dd");
+  const yf = v => v === null || v === undefined ? "—" : (v >= 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "%", renk = v => v === null || v === undefined ? "#64748b" : v >= 0 ? "#15803d" : "#b91c1c";
+  const baslik = siklik === "gunluk" ? "Günün Özeti" : siklik === "aylik" ? "Ayın Özeti" : "Haftanın Havası";
+  let govde = "";
+  if (icerik.indexOf(0) >= 0) {
+    const h = ss.getSheets().find(s => s.getSheetId() === 0), V = h ? h.getDisplayValues ? h.getDataRange().getDisplayValues() : [] : [];
+    const sayi = s => { s = String(s || "").replace(/\(.*\)/, "").trim(); if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) return parseFloat(s.replace(/\./g, "")); const v = parseFloat(s.replace(",", ".")); return isFinite(v) ? v : null; };
+    let hafta = null; const sat = [];
+    V.forEach(r => { if (/^\d{4}-\d{2}-\d{2}$/.test(String(r[0]).trim())) hafta = String(r[0]).trim(); if (hafta !== key || !r[1]) return; const bas = sayi(r[2]); let p = 1; for (let i = 3; i < 8; i++) { const v = sayi(r[i]); if (v === null) continue; if (Math.abs(v) < 100 && !(bas && bas < 20 && Math.abs(v) > 3)) p *= 1 + v / 100; else if (bas) p = v / bas; } sat.push({ ad: String(r[1]).trim(), yuz: (p - 1) * 100 }); });
+    const ik = v => v >= 2 ? "☀️" : v >= 0.5 ? "🌤️" : v > -0.5 ? "⛅" : v > -2 ? "🌧️" : "⛈️";
+    govde += `<h3 style="margin:18px 0 6px">☀️ Bu hafta Cuma'ya kadar beklentimiz</h3><table style="width:100%;border-collapse:collapse">${sat.length ? sat.map(s => `<tr><td style="padding:6px;font-size:20px">${ik(s.yuz)}</td><td style="padding:6px;font-weight:700">${s.ad}</td><td style="padding:6px;text-align:right;font-weight:800;color:${renk(s.yuz)}">${yf(s.yuz)}</td></tr>`).join("") : "<tr><td>Bu haftanın tahminleri henüz girilmedi.</td></tr>"}</table>`;
+  }
+  if (icerik.indexOf(1) >= 0) { const P = bultenPortfoy_(); if (P) govde += `<h3 style="margin:18px 0 6px">💼 10.000 Dolarlık Portföylerimiz</h3><table style="width:100%;border-collapse:collapse"><tr style="color:#64748b;font-size:12px"><td></td><td style="text-align:right">Dün</td><td style="text-align:right">Son hafta</td><td style="text-align:right">Son ay</td></tr>${P.satir.map(s => `<tr><td style="padding:6px;font-weight:700">${s.ad}</td><td style="padding:6px;text-align:right;color:${renk(s.gun)}">${yf(s.gun)}</td><td style="padding:6px;text-align:right;color:${renk(s.hafta)}">${yf(s.hafta)}</td><td style="padding:6px;text-align:right;font-weight:800;color:${renk(s.ay)}">${yf(s.ay)}</td></tr>`).join("")}</table><p style="font-size:12px;color:#64748b">Son kapanış: ${P.son}. Bir ay önce 10.000 $ ile kurulsaydı Dengeli Portföy bugün ${Math.round(P.satir[0].deger).toLocaleString("tr-TR")} $ olurdu. Sanal, örnek portföylerdir.</p>`; }
+  if (icerik.indexOf(2) >= 0) { let bar = null; try { const b = sekme_("Barometre").getDataRange().getValues().find(r => r[0] instanceof Date || /^\d{4}-\d{2}-\d{2}$/.test(String(r[0]).trim())); if (b) bar = { k: b[1], a: b[2], i: b[3] }; } catch (e) {}
+    if (bar) govde += `<h3 style="margin:18px 0 6px">🌡️ Senaryo Barometresi</h3><p>Ana senaryo %${bar.a} · kötü senaryo %${bar.k} · iyi senaryo %${bar.i}. Payların toplamı %100; en yüksek pay en olası senaryodur.</p>`; }
+  return `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#0f172a"><div style="background:#0b1222;color:#fde68a;padding:20px 24px;border-radius:14px 14px 0 0"><div style="font-size:14px;letter-spacing:2px">PIYASAYORUM.COM</div><div style="font-size:26px;font-weight:900;color:#fff;margin-top:4px">${baslik}</div><div style="color:#cbd5e1">${Utilities.formatDate(now, tz, "d MMMM yyyy")}</div></div>` +
+    `<div style="border:1px solid #e2e8f0;border-top:0;padding:8px 24px 18px;border-radius:0 0 14px 14px">${govde}` +
+    `<p style="margin-top:18px"><a href="https://piyasayorum.com" style="background:#c5a059;color:#fff;padding:10px 18px;border-radius:9px;text-decoration:none;font-weight:800">Ayrıntılar sitede →</a></p>` +
+    `<p style="font-size:12px;color:#64748b;margin-top:22px">Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. Bu e-postayı PiyasaYorum bültenine abone olduğunuz için aldınız. Çıkmak için bu e-postayı "çıkış" yazarak yanıtlamanız yeterli.</p></div></div>`;
+}
+function bultenTest() { const ben = Session.getEffectiveUser().getEmail(); MailApp.sendEmail({ to: ben, subject: "[TEST] PiyasaYorum · Haftanın Havası", htmlBody: bultenHtml_([0, 1, 2], "haftalik"), name: "PiyasaYorum" }); Logger.log("Test bülteni gönderildi: " + ben); }
+function bultenGonder_(siklik) { const L = bultenAboneler_().filter(a => a.siklik === siklik); if (!L.length) { Logger.log("Abone yok: " + siklik); return; }
+  const konu = "PiyasaYorum · " + (siklik === "gunluk" ? "Günün Özeti" : siklik === "aylik" ? "Ayın Özeti" : "Haftanın Havası"), grup = {};
+  L.forEach(a => { const k = a.icerik.join(","); (grup[k] = grup[k] || []).push(a.e); });
+  Object.keys(grup).forEach(k => { const html = bultenHtml_(k.split(",").map(Number), siklik), alici = grup[k]; for (let i = 0; i < alici.length; i += 40) MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), bcc: alici.slice(i, i + 40).join(","), subject: konu, htmlBody: html, name: "PiyasaYorum" }); });
+  Logger.log("Bülten (" + siklik + ") gönderildi: " + L.length + " abone"); }
+function bultenGonder() { bultenGonder_("haftalik"); }
+function bultenGunlukTetik() { const tz = "Europe/Istanbul", now = new Date(), gun = Number(Utilities.formatDate(now, tz, "u")); if (gun > 5) return;
+  bultenGonder_("gunluk"); const d = Number(Utilities.formatDate(now, tz, "d")); if (d <= 3 && (d === 1 || gun === 1)) bultenGonder_("aylik"); }
+function bultenZamanla() { ScriptApp.getProjectTriggers().filter(t => ["bultenGonder", "bultenGunlukTetik"].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger("bultenGonder").timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).nearMinute(30).inTimezone("Europe/Istanbul").create();
+  ScriptApp.newTrigger("bultenGunlukTetik").timeBased().everyDays(1).atHour(8).nearMinute(35).inTimezone("Europe/Istanbul").create();
+  Logger.log("Bülten: haftalık Pazartesi 08:30, günlük her iş günü 08:35, aylık ayın ilk iş günü."); }
