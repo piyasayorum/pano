@@ -70,7 +70,7 @@
         if (g.length && bd >= P[0].d) T.push({ k: hk, bas: bas, bd: bd, g: g });
       });
       var O = (R[2] && R[2][V]) || [];
-      var acik = false;
+      var acik = false, AL = [];
       try { acik = localStorage.getItem("py_gr_tahmin") === "1"; } catch (e) {}
       function ciz() {
         // x ekseni: geçmiş günler + (tahmin açıksa) gelecekteki tahmin günleri
@@ -88,7 +88,7 @@
         [[mx, "tepe"], [mn, "dip"]].forEach(function (x) { if (!piv.some(function (p) { return p.i === x[0]; })) piv.push({ i: x[0], t: x[1] }); });
         piv.forEach(function (p) { p.g = Math.abs(P[p.i].v - (p.t === "tepe" ? P[mn].v : P[mx].v)) + (p.i === mx || p.i === mn ? 1e9 : 0); });
         piv.sort(function (a, b) { return b.g - a.g; }); piv = piv.slice(0, 5);
-        var W = Math.max(600, Math.round(el.clientWidth || 760)), Hh = 305, pl = 58, pr = 20, pt = 28, pb = 28;
+        var W = Math.max(600, Math.round(el.clientWidth || 760)), Hh = AL.length ? 329 : 305, pl = 58, pr = 20, pt = 28, pb = AL.length ? 52 : 28;
         var vals = P.map(function (p) { return p.v; }); if (acik) T.forEach(function (w) { w.g.forEach(function (x) { if (ix(x.d) >= 0) vals.push(x.v); }); });
         var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
         var xs = function (k) { return pl + k * (W - pl - pr) / (n - 1); }, ys = function (v) { return pt + (hi - v) * (Hh - pt - pb) / (hi - lo); };
@@ -119,8 +119,14 @@
           g += '<circle cx="' + X + '" cy="' + Y + '" r="4" fill="' + renk + '"/><text x="' + tx + '" y="' + (up ? Y - 10 : Y + 18) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + renk + '">' + (up ? "▲ " : "▼ ") + tr(P[p.i].v) + ' · ' + gun(P[p.i].d) + '</text>'; });
         var son = P[n0 - 1], ilk = P[0], deg = (son.v / ilk.v - 1) * 100;
         g += '<circle cx="' + Xs + '" cy="' + ys(son.v) + '" r="4.5" fill="#f8fafc"/>';
+        var AD = { dusus: "Düşüş erken uyarısı", cikis: "Çıkış erken uyarısı" }, RK = { dusus: "#ef4444", cikis: "#22c55e" }, say = {}, cn = 0;
+        AL.forEach(function (r) { var d = r[0], q = ix(d); if (q < 0 && d > son.d) { if (r[5]) return; q = n0 - 1; } if (q < 0) return; say[q] = (say[q] || 0) + 1; cn++;
+          var X = xs(q), Y = Hh - 37 - (say[q] - 1) * 24, ip = gun(d) + ": " + AD[r[1]] + " saat " + r[2] + (r[3] ? ", kalktı " + r[3] : "");
+          g += '<g transform="translate(' + X + ' ' + Y + ')"><title>' + ip + '</title><circle r="10.5" fill="' + RK[r[1]] + '" stroke="#fff" stroke-width="1.4"/><path d="M-5 3.6H5L3.6 1.4V-1.6A3.6 3.6 0 0 0-3.6-1.6V1.4ZM-1.5 5a1.6 1.6 0 0 0 3 0ZM-1-5.4a1 1 0 0 1 2 0Z" fill="#fff"/>' + (r[3] ? '<path d="M-7.500 -7.500L7.500 7.500M7.500 -7.500L-7.500 7.500" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/><path d="M-7.500 -7.500L7.500 7.500M7.500 -7.500L-7.500 7.500" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>' : "") + '</g>'; });
+        var orn = function (t) { var L = AL.filter(function (r) { return r[1] === t && r[5]; }), k = L.filter(function (r) { var v = parseFloat(r[4]); return t === "dusus" ? v < 0 : v > 0; }).length; return L.length >= 5 ? " %" + Math.round(100 * k / L.length) : ""; };
         el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + ': son 1 ay</h3><div class="alt">Günlük kapanışlar · ' + gun(ilk.d) + ' – ' + gun(son.d) + ' · ▲ tepe ▼ dip · numaralar önemli olaylar</div>' +
           '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + C.ad + ' son bir ay grafiği">' + g + '</svg>' +
+          (cn ? '<div class="not" style="font-size:12px;color:inherit;opacity:.85">🔔 <b style="color:#ef4444">Kırmızı çan</b>: düşüş erken uyarısı (başarı' + orn("dusus") + ') · <b style="color:#22c55e">yeşil çan</b>: çıkış erken uyarısı (başarı' + orn("cikis") + '). Çarpılıysa uyarı aynı gün kalktı. Uyarılar Nasdaq 100 içindir; başarı, hareketin o gün kapanışa kadar sürmesidir. Kesinlik değildir.</div>' : "") +
           (T.length ? '<label class="tk"><input type="checkbox" id="grTk"' + (acik ? " checked" : "") + '> 🎯 Tahminlerimizi de göster <small>(turuncu kesikli çizgi)</small></label>' : "") +
           (acik && tSat.length ? '<ul class="ol tsat">' + tSat.join("") + '</ul>' : "") +
           '<div class="ozet"><span>Son kapanış: <b>' + tr(son.v) + '</b></span><span>1 ayda: <b style="color:' + (deg >= 0 ? "#86efac" : "#fca5a5") + '">' + (deg >= 0 ? "+%" : "−%") + Math.abs(deg).toFixed(1).replace(".", ",") + '</b></span><span>Ayın zirvesi: <b>' + tr(P[mx].v) + '</b> (' + gun(P[mx].d) + ')</span><span>Ayın dibi: <b>' + tr(P[mn].v) + '</b> (' + gun(P[mn].d) + ')</span></div>' +
@@ -129,6 +135,10 @@
         var cb = document.getElementById("grTk"); if (cb) cb.onchange = function () { acik = cb.checked; try { localStorage.setItem("py_gr_tahmin", acik ? "1" : "0"); } catch (e) {} ciz(); };
       }
       ciz();
+      // v6: erken uyarı çanları (Nasdaq, S&P 500, Bitcoin ve hisseler). Yalnızca sonuç okunur.
+      if (V === "ndx" || V === "spx" || V === "btc" || (C.hisse && C.hisse !== "IEF")) getir("sheet=Alarmlar").then(function (t) {
+        AL = csv(t).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && (r[1] === "dusus" || r[1] === "cikis"); }); if (AL.length) ciz();
+      }).catch(function () {});
     })
     .catch(function () { el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + '</h3><div class="alt">Grafik şu an yüklenemedi.</div></div>'; });
 })();
