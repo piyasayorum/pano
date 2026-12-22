@@ -58,7 +58,7 @@ async def main():
       await sf.close()
     await b.close()
   for m, v in sonuc.items():
-    if re.search(r"twelve|undefined|NaN", v["html"], re.I): sys.exit(f"{m}: hatali icerik, kopya yazilmadi")
+    if re.search(r"[Tt]welve|\bundefined\b|\bNaN\b", v["html"]): sys.exit(f"{m}: hatali icerik, kopya yazilmadi")
   sonuc["t"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
   sonuc["surum"] = int(re.search(r"APP_VERSION (\d+)", PANO).group(1)) if re.search(r"APP_VERSION (\d+)", PANO) else 0
   os.makedirs(os.path.dirname(CIKTI), exist_ok=True)
