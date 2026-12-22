@@ -136,7 +136,7 @@
       }
       ciz();
       // v6: erken uyarı çanları (Nasdaq, S&P 500, Bitcoin ve hisseler). Yalnızca sonuç okunur.
-      if (V === "ndx" || V === "spx" || V === "btc" || (C.hisse && C.hisse !== "IEF")) getir("sheet=Alarmlar").then(function (t) {
+      var UYARI = false; if (UYARI && (V === "ndx" || V === "spx" || V === "btc" || (C.hisse && C.hisse !== "IEF"))) getir("sheet=Alarmlar").then(function (t) {
         AL = csv(t).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && (r[1] === "dusus" || r[1] === "cikis"); }); if (AL.length) ciz();
       }).catch(function () {});
     })
