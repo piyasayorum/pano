@@ -10,6 +10,7 @@ HAZIR = {
   "vitrin": "document.querySelectorAll('#miniKart .vt-k.ileri').length >= 16",
   "bolumler": "document.querySelectorAll('#miniKart .bo-pf-s').length >= 6 && document.querySelectorAll('#miniKart .bo-hs-s').length === 3 && !document.querySelector('#miniKart .bo-yuk')",
   "dortlu": "[...document.querySelectorAll('#miniKart .db-c')].filter(e => e.textContent.trim()).length === 4",
+  "portfoy": "document.querySelectorAll('#miniKart .pf-k').length >= 5 && !!document.querySelector('#miniKart .pf-svg') && !document.querySelector('#miniKart .pf-yuk')",
 }
 TOPLA = r"""() => { // kullanilan stil kurallarini ayiklar, golge kutuya (shadow DOM) uyarlar
   const kok = document.getElementById("miniKart"), anim = new Set();
@@ -50,7 +51,9 @@ async def main():
       html = await sf.evaluate("() => document.getElementById('miniKart').innerHTML")
       stil = await sf.evaluate(TOPLA)
       temiz = lambda h: re.sub(r'onclick="pfParaSec\(\'(\w+)\'\)"', r'data-para="\1"', re.sub(r'onclick="pfDonemSec\(\'(\w+)\'\)"', r'data-don="\1"', h))
+      if mod == "portfoy": html = re.sub(r' on\w+="[^"]*"', "", html) # tiklamalar canli surum yerine gecince calisir
       sonuc[mod] = {"html": temiz(html), "css": stil["css"]}
+      if mod == "portfoy": sonuc[mod]["canli"] = ".pf-svg" # canli surumde bu gorununce kopya yerini ona birakir
       if kopya: sonuc[mod]["pf"] = {k: temiz(v) for k, v in kopya.items()}
       await sf.close()
     await b.close()
