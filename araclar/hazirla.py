@@ -12,6 +12,12 @@ HAZIR = {
   "dortlu": "[...document.querySelectorAll('#miniKart .db-c')].filter(e => e.textContent.trim()).length === 4",
   "portfoy": "document.querySelectorAll('#miniKart .pf-k').length >= 5 && !!document.querySelector('#miniKart .pf-svg') && !document.querySelector('#miniKart .pf-yuk')",
 }
+# B plani: canli veri gelmezse kutularda gosterilecek son calisan hal -> hazir/yedek.json (bir kutu hazirlanamazsa eskisi korunur)
+YEDEK = {
+  "nabiz": "!!document.querySelector('#miniKart .pn-kisa .hp-skor') && document.querySelector('#miniKart').innerText.length > 1500",
+  "takvim": "!!document.querySelector('#miniKart .vt-bizim')",
+  "hisse": "document.querySelectorAll('#miniKart .hr[data-ara]').length >= 10",
+}
 TOPLA = r"""() => { // kullanilan stil kurallarini ayiklar, golge kutuya (shadow DOM) uyarlar
   const kok = document.getElementById("miniKart"), anim = new Set();
   const uyar = q => q.replace(/html\.tema-acik/g, ":host([data-tema='acik'])").replace(/:root|^html$/g, ":host").replace(/^body(\.mini)?\s*/, "");
@@ -56,6 +62,25 @@ async def main():
       if mod == "portfoy": sonuc[mod]["canli"] = ".pf-svg" # canli surumde bu gorununce kopya yerini ona birakir
       if kopya: sonuc[mod]["pf"] = {k: temiz(v) for k, v in kopya.items()}
       await sf.close()
+    yol = os.path.join(KOK, "hazir", "yedek.json")
+    try: ydk = json.load(open(yol, encoding="utf-8"))
+    except Exception: ydk = {}
+    for mod, kosul in YEDEK.items():
+      sf = await ctx.new_page()
+      try:
+        govde = PANO.replace("<head>", f'<head><script>window.PY_MINI="{mod}";</script>', 1)
+        await sf.route("https://piyasayorum.com/**", lambda r, govde=govde: r.fulfill(body=govde, content_type="text/html; charset=utf-8"))
+        await sf.goto(ADRES, wait_until="domcontentloaded")
+        await sf.wait_for_function(kosul, timeout=45000)
+        await sf.wait_for_timeout(5000)
+        h = await sf.evaluate("() => document.querySelector('#miniKart .ydk-not') ? '' : document.getElementById('miniKart').innerHTML")
+        if not h or re.search(r"[Tt]welve|\bundefined\b|\bNaN\b", h): raise ValueError("icerik uygun degil")
+        ydk[mod] = {"html": h, "t": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        print("yedek", mod, len(h))
+      except Exception as e: print("YEDEK ALINAMADI", mod, str(e)[:120])
+      await sf.close()
+    os.makedirs(os.path.dirname(yol), exist_ok=True)
+    json.dump(ydk, open(yol, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     await b.close()
   for m, v in sonuc.items():
     if re.search(r"[Tt]welve|\bundefined\b|\bNaN\b", v["html"]): sys.exit(f"{m}: hatali icerik, kopya yazilmadi")

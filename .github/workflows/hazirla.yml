@@ -5,6 +5,7 @@ on:
     - cron: "22 5 * * *"   # 08:22 sabah (olasılıklar 08:00'de yenilenir)
     - cron: "17 10 * * *"  # 13:17
     - cron: "42 14 * * 1-5" # 17:42 ABD açılışı sonrası
+    - cron: "47 15-20 * * 1-5" # ABD seansinda saat basi: B plani yedegi taze kalsin
   workflow_dispatch:
   push:
     paths: ["index.html", "araclar/hazirla.py"]
@@ -26,6 +27,6 @@ jobs:
       - run: |
           git config user.name "piyasayorum"
           git config user.email "piyasayorum@users.noreply.github.com"
-          git add hazir/ana.json
+          git add hazir/ana.json hazir/yedek.json
           git commit -qm "piyasayorum" || exit 0
           git pull -q --rebase && git push
