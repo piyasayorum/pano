@@ -69,7 +69,7 @@ async def main():
       sf = await ctx.new_page()
       try:
         govde = PANO.replace("<head>", f'<head><script>window.PY_MINI="{mod}";</script>', 1)
-        await sf.route("https://piyasayorum.com/**", lambda r, govde=govde: r.fulfill(body=govde, content_type="text/html; charset=utf-8"))
+        await sf.route("https://piyasayorum.com/**", lambda r, g=None, govde=govde: r.fulfill(body=govde, content_type="text/html; charset=utf-8"))
         await sf.goto(ADRES, wait_until="domcontentloaded")
         await sf.wait_for_function(kosul, timeout=45000)
         await sf.wait_for_timeout(5000)
@@ -78,7 +78,8 @@ async def main():
         ydk[mod] = {"html": h, "t": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
         print("yedek", mod, len(h))
       except Exception as e: print("YEDEK ALINAMADI", mod, str(e)[:120])
-      await sf.close()
+      try: await sf.close()
+      except Exception: pass
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     json.dump(ydk, open(yol, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     await b.close()
