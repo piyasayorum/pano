@@ -2,6 +2,8 @@
 # GitHub'da .github/workflows/hazirla.yml ile kendiliginden calisir. Panonun kendisi degil, yalnizca ekrana cikan sonuc yazilir.
 import asyncio, datetime, json, os, re, sys
 from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from yazicss import yazi_css
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PANO = open(os.path.join(KOK, "index.html"), encoding="utf-8").read()
 CIKTI = os.path.join(KOK, "hazir", "ana.json")
@@ -77,6 +79,7 @@ async def main():
       temiz = lambda h: re.sub(r'onclick="pfParaSec\(\'(\w+)\'\)"', r'data-para="\1"', re.sub(r'onclick="pfDonemSec\(\'(\w+)\'\)"', r'data-don="\1"', h))
       if mod == "portfoy": html = re.sub(r' on\w+="[^"]*"', "", html) # tiklamalar canli surum yerine gecince calisir
       sonuc[mod] = {"html": temiz(html), "css": stil["css"]}
+      if mod in ("vitrin", "bolumler"): sonuc[mod]["ycss"] = yazi_css(mod, stil["css"]) # ana sayfada duz yazi olarak duran bolumler (araclar/veri.js tazeler)
       if mod == "portfoy": sonuc[mod]["canli"] = ".pf-svg" # canli surumde bu gorununce kopya yerini ona birakir
       # emniyet: kopya, asliyla ayni boyda gorunmuyorsa (stil bozulduysa) yayina cikmaz; eski saglam kopya kalir
       asil = await sf.evaluate("() => Math.round(document.getElementById('miniKart').getBoundingClientRect().height)")
