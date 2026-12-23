@@ -169,19 +169,22 @@ def kredi():
     json.dump({"ilk": R[0][0], "son": R[-1][0], "v": [v for _, v in R]}, open(os.path.join(KD, "kredi.json"), "w"), separators=(",", ":")); print("kredi", R[-1])
   except Exception as e: print("KREDI ALINAMADI", str(e)[:200])
 def resmi():
-  """24 Aralık: ABD resmî serileri (kamu verisi), her çalışmada tazelenir. Alınamayan seri için eski değer kalır."""
-  import urllib.request
+  """24 Aralık: devam eden işsizlik başvuruları. Geçmiş veri-uzun.json'da; yeni haftalar kendi tablomuzdaki Takvim sekmesinden eklenip burada biriktirilir."""
+  import urllib.request, csv, io
   yol = os.path.join(KOK, "hazir", "k", "resmi.json")
-  try: O = json.load(open(yol))
-  except Exception: O = {}
-  for ad, kod, bas, en in [("devam", "CCSA", "2023-06-01", 100), ("basvuru", "ICSA", "2023-06-01", 100), ("acikis", "JTSJOL", "2023-01-01", 30), ("alim", "JTSHIR", "2023-01-01", 30), ("cikarma", "JTSLDL", "2023-01-01", 30), ("buyume", "A191RL1Q225SBEA", "2023-01-01", 10)]:
-    try:
-      q = urllib.request.Request(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={kod}&cosd={bas}", headers={"User-Agent": "Mozilla/5.0 (piyasayorum.com)"})
-      L = [l.split(",") for l in urllib.request.urlopen(q, timeout=40).read().decode().strip().splitlines()[1:]]; R = [(d, float(v)) for d, v in L if v not in ("", ".")]
-      if len(R) < en: raise ValueError(f"az satir {len(R)}")
-      O[ad] = {"ilk": R[0][0], "son": R[-1][0], "v": [round(v, 2) for _, v in R]}; print("resmi", ad, R[-1])
-    except Exception as e: print("RESMI ALINAMADI", ad, str(e)[:160])
-  if O: json.dump(O, open(yol, "w"), separators=(",", ":"))
+  try:
+    T = lambda x: datetime.date.fromisoformat(x)
+    G = json.load(open(os.path.join(KOK, "araclar", "veri-uzun.json"), encoding="utf-8"))["devam"]; D = {T(G["ilk"]) + datetime.timedelta(7 * i): v for i, v in enumerate(G["v"])}
+    if os.path.exists(yol):
+      E = json.load(open(yol))["devam"]; [D.setdefault(T(E["ilk"]) + datetime.timedelta(7 * i), v) for i, v in enumerate(E["v"])]
+    u = "https://docs.google.com/spreadsheets/d/1NNWuWoloRnfT0Cb15yoi-6WQwolKv03jHlMxRFu1UnY/gviz/tq?tqx=out:csv&headers=1&sheet=Takvim"
+    for r in csv.reader(io.StringIO(urllib.request.urlopen(u, timeout=40).read().decode())):
+      if len(r) > 8 and r[0] == "Continuing Jobless Claims" and re.match(r"^\d+(\.\d+)?$", r[8].strip()):
+        g = T(r[2][:10]); s = g - datetime.timedelta((g.weekday() + 2) % 7 + 7); v = round(float(r[8])) # açıklanan perşembe (ya da çarşamba) → iki önceki cumartesi
+        if 500 < v < 30000 and max(D) < s <= max(D) + datetime.timedelta(7): D[s] = v
+        if re.match(r"^\d+(\.\d+)?$", r[6].strip()) and s - datetime.timedelta(7) in D: D[s - datetime.timedelta(7)] = round(float(r[6]))
+    K = sorted(D); json.dump({"devam": {"ilk": str(K[0]), "son": str(K[-1]), "v": [D[k] for k in K]}}, open(yol, "w"), separators=(",", ":")); print("devam", K[-1], D[K[-1]], len(K))
+  except Exception as e: print("DEVAM ALINAMADI", str(e)[:200])
 asyncio.run(main())
 kredi()
 resmi()
