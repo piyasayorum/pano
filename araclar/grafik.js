@@ -44,7 +44,8 @@
         var kur = function (d) { var k = null; U.forEach(function (u) { if (u.d <= d) k = u.c; }); return k || (U.length ? U[0].c : null); };
         F = rows.map(function (r) { var d = r[3], g = num(r[4]), k = kur(d); return { d: d, c: g && k ? g * k / 31.1035 : null }; }); C.kur = kur; }
       else F = rows.map(function (r) { return { d: r[C.col * 3], c: num(r[C.col * 3 + 1]) }; });
-      F = F.filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.c; });
+      var bgn = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10); /* bugünün yarım verisi kapanış sayılmaz (Türkiye saati) */
+      F = F.filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.c && x.d < bgn; });
       F.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
       var H = csv(R[1]), hafta = null;
       if (C.fon) {
