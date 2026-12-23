@@ -160,6 +160,7 @@ async def main():
 def kredi():
   """24 Aralık: ABD Merkez Bankası'nın aylık kredi farkı serisi (GZ credit spread, kamu malı). Olmazsa eski dosya kalır."""
   import urllib.request
+  KD = os.path.join(KOK, "hazir", "k")
   try:
     q = urllib.request.Request("https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv", headers={"User-Agent": "Mozilla/5.0 (piyasayorum.com)"})
     L = [l.split(",") for l in urllib.request.urlopen(q, timeout=40).read().decode().strip().splitlines()]
