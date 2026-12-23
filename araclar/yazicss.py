@@ -31,4 +31,4 @@ def css(c):
 def yazi_css(mod, c):
     c=re.sub(r'[^{}]*:not\(:has\(#miniKart\)\)[^{}]*\{[^}]*\}','',c)
     if mod!='vitrin': c=c.replace('#miniKart','#miniKartB')
-    return '.pys.pys *:not(svg):not(svg *){all:revert}.pys:not(.taze) b,.pys:not(.taze) em,.pys:not(.taze) strong{opacity:.35}'+css(c)
+    return '.pys.pys :where(*:not(svg):not(svg *)){all:revert}.pys:not(.taze) b,.pys:not(.taze) em,.pys:not(.taze) strong{opacity:.35}'+css(c)
