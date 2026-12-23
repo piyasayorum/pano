@@ -157,5 +157,16 @@ async def main():
   os.makedirs(os.path.dirname(CIKTI), exist_ok=True)
   json.dump(sonuc, open(os.environ.get("CIKTI", CIKTI), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
   print({k: len(json.dumps(v)) for k, v in sonuc.items() if isinstance(v, dict)})
+def kredi():
+  """24 Aralık: ABD Merkez Bankası'nın aylık kredi farkı serisi (GZ credit spread, kamu malı). Olmazsa eski dosya kalır."""
+  import urllib.request
+  try:
+    q = urllib.request.Request("https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv", headers={"User-Agent": "Mozilla/5.0 (piyasayorum.com)"})
+    L = [l.split(",") for l in urllib.request.urlopen(q, timeout=40).read().decode().strip().splitlines()]
+    i = [x.strip() for x in L[0]].index("gz_spread"); R = [(l[0][:7], round(float(l[i]), 2)) for l in L[1:]]
+    if len(R) < 640 or R[0][0] != "1973-01" or not all(0 < v < 15 for _, v in R): raise ValueError("beklenmeyen veri")
+    json.dump({"ilk": R[0][0], "son": R[-1][0], "v": [v for _, v in R]}, open(os.path.join(KD, "kredi.json"), "w"), separators=(",", ":")); print("kredi", R[-1])
+  except Exception as e: print("KREDI ALINAMADI", str(e)[:200])
 asyncio.run(main())
+kredi()
 # v3
