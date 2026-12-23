@@ -168,6 +168,21 @@ def kredi():
     if len(R) < 640 or R[0][0] != "1973-01" or not all(0 < v < 15 for _, v in R): raise ValueError("beklenmeyen veri")
     json.dump({"ilk": R[0][0], "son": R[-1][0], "v": [v for _, v in R]}, open(os.path.join(KD, "kredi.json"), "w"), separators=(",", ":")); print("kredi", R[-1])
   except Exception as e: print("KREDI ALINAMADI", str(e)[:200])
+def resmi():
+  """24 Aralık: ABD resmî serileri (kamu verisi), her çalışmada tazelenir. Alınamayan seri için eski değer kalır."""
+  import urllib.request
+  yol = os.path.join(KOK, "hazir", "k", "resmi.json")
+  try: O = json.load(open(yol))
+  except Exception: O = {}
+  for ad, kod, bas, en in [("devam", "CCSA", "2023-06-01", 100), ("basvuru", "ICSA", "2023-06-01", 100), ("acikis", "JTSJOL", "2023-01-01", 30), ("alim", "JTSHIR", "2023-01-01", 30), ("cikarma", "JTSLDL", "2023-01-01", 30), ("buyume", "A191RL1Q225SBEA", "2023-01-01", 10)]:
+    try:
+      q = urllib.request.Request(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={kod}&cosd={bas}", headers={"User-Agent": "Mozilla/5.0 (piyasayorum.com)"})
+      L = [l.split(",") for l in urllib.request.urlopen(q, timeout=40).read().decode().strip().splitlines()[1:]]; R = [(d, float(v)) for d, v in L if v not in ("", ".")]
+      if len(R) < en: raise ValueError(f"az satir {len(R)}")
+      O[ad] = {"ilk": R[0][0], "son": R[-1][0], "v": [round(v, 2) for _, v in R]}; print("resmi", ad, R[-1])
+    except Exception as e: print("RESMI ALINAMADI", ad, str(e)[:160])
+  if O: json.dump(O, open(yol, "w"), separators=(",", ":"))
 asyncio.run(main())
 kredi()
+resmi()
 # v3
