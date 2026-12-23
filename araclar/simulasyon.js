@@ -19,7 +19,11 @@
   ].join(""); D.head.appendChild(st);
   var e = function (x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var q = function (s) { return kok.querySelector(s); };
-  function jeton(v) { try { if (v === undefined) return localStorage.getItem("py_uye"); if (v) localStorage.setItem("py_uye", v); else localStorage.removeItem("py_uye"); } catch (x) {} return null; }
+  /* v3: üyenin son gördüğü simülasyon kendi cihazında saklanır. Sayfa onunla hemen açılır, yenisi arkada gelir. Çıkış yapınca ya da üyelik silinince kopya da silinir. */
+  var SAK = "py_sim_kopya", TAZE = 7 * 864e5;
+  function sakla() { try { if (veri && !window.PY_SIM_ONIZLEME && localStorage.getItem("py_uye")) localStorage.setItem(SAK, JSON.stringify({ z: Date.now(), v: veri, T: TAK, G: GEC, R: RAK })); } catch (x) {} }
+  function kopya() { try { var o = JSON.parse(localStorage.getItem(SAK) || "null"); return o && Date.now() - o.z < TAZE && o.v && o.v.Ayar && o.v.Veriler && o.v.Fiyatlar ? o : null; } catch (x) { return null; } }
+  function jeton(v) { try { if (v === undefined) return localStorage.getItem("py_uye"); if (v) localStorage.setItem("py_uye", v); else { localStorage.removeItem("py_uye"); localStorage.removeItem(SAK); } } catch (x) {} return null; }
   function sor(o) { if (!API) return Promise.resolve({ ok: false, hata: "hazir-degil" }); return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, hata: "ag" }; }); }
   var HT = { eposta: "E-posta adresini kontrol edin.", onay: "Devam etmek için aydınlatma metnini onaylayın.", bekle: "Az önce kod gönderdik. Yeni kod için bir dakika bekleyin.", cok: "Çok fazla deneme yapıldı. Bir saat sonra yeniden deneyin.", posta: "Kod gönderilemedi. Birazdan yeniden deneyin.", "uye-yok": "Bu adresle üyelik bulunamadı. Başka bir e-posta adresinizle üye olmuş olabilirsiniz; onu deneyin ya da yukarıdaki “Üye ol” düğmesine basın.", kod: "Kod tutmadı. Size gelen en son e-postadaki 6 rakamı yazın.", sure: "Kodun süresi doldu. Yeni kod isteyin.", engelli: "Bu üyelik kapalı. İletişim sayfasından bize yazın.", "hazir-degil": "Üyelik kısa süre içinde açılacak. Lütfen daha sonra yeniden deneyin.", ag: "Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin." };
   function hata(r) { var h = q(".ht"); if (h) h.textContent = HT[r.hata] || "Bir sorun oldu. Birazdan yeniden deneyin."; }
@@ -44,7 +48,20 @@
     var sonK = ""; q("#smKod").oninput = function () { var t = this.value, m = t.match(/(?:^|\D)(\d{3})\s?(\d{3})(?!\d)/), k = m ? m[1] + m[2] : t.replace(/\D/g, "").slice(0, 6); if (t !== k) this.value = k; if (k.length === 6 && k !== sonK && !q(".ana").disabled) { sonK = k; q(".ana").click(); } };
     q("#smF").onsubmit = function (x) { x.preventDefault(); var k = q("#smKod").value.replace(/\D/g, ""); if (k.length !== 6) return hata({ hata: "kod" }); var b = q(".ana"); b.disabled = true; b.textContent = "Kontrol ediliyor, birkaç saniye sürebilir…"; q("#smF .ht").textContent = ""; sor({ is: "giris", eposta: ep, kod: k }).then(function (r) { if (r.ok) { jeton(r.jeton); hatirla(ep); return yukle(); } b.disabled = false; b.textContent = "Giriş yap"; hata(r); }); };
   }
-  function yukle() { kok.innerHTML = '<div class="kt gr">Simülasyon açılıyor…</div>'; sor({ is: "oku", jeton: jeton() }).then(function (r) { if (r.ok) { veri = r; iz = ""; ciz(); return tazele(true); } if (r.hata === "giris") { jeton(""); return kayit(); } kok.innerHTML = '<div class="kt gr"><p class="ht" role="alert"></p><button class="ana" type="button">Yeniden dene</button></div>'; hata(r); q(".ana").onclick = yukle; }); }
+  function yukle() {
+    var K = kopya(), acik = false;
+    if (K) try { veri = K.v; TAK = K.T || []; GEC = K.G || []; RAK = K.R || {}; ciz(); acik = true; } catch (x) { veri = null; }
+    if (!acik) kok.innerHTML = '<div class="kt gr">Simülasyon açılıyor… İlk açılış birkaç saniye sürebilir.</div>';
+    tazele(true); /* takvim ve fiyatlar, üyelik cevabı beklenmeden aynı anda istenir */
+    var kim = jeton();
+    sor({ is: "oku", jeton: kim }).then(function (r) {
+      if (jeton() !== kim) return; /* bu arada çıkış yapıldıysa */
+      if (r.ok) { var ayni = acik && JSON.stringify(r) === JSON.stringify(veri); veri = r; if (!ayni) ciz(); sakla(); return; }
+      if (r.hata === "giris" || r.hata === "engelli") { veri = null; jeton(""); kayit(); if (r.hata === "engelli") hata(r); return; }
+      if (acik) return; /* bağlantı sorunu: son kopya ekranda kalır, tarihi altta yazar */
+      kok.innerHTML = '<div class="kt gr"><p class="ht" role="alert"></p><button class="ana" type="button">Yeniden dene</button></div>'; hata(r); q(".ana").onclick = yukle;
+    });
+  }
 
   /* Otomatik doldurma: açıklanan / önceki / piyasa sitedeki ekonomi takviminden, son kapanışlar rakam.json'dan. Bizim tahmin sütununa dokunulmaz. */
   var TAK = [], GEC = [], RAK = {}, TB = "https://docs.google.com/spreadsheets/d/1NNWuWoloRnfT0Cb15yoi-6WQwolKv03jHlMxRFu1UnY/gviz/tq?tqx=out:csv&headers=0&sheet=";
@@ -78,7 +95,7 @@
       csv("Takvim").then(function (R) { TAK = R.filter(function (r) { return r[1] === "USD"; }).map(function (r) { return { ad: r[0], t: Date.parse(r[2]), bek: r[5] || "", once: r[6] || "", son: r[8] || "" }; }); }).catch(bos),
       ilk ? csv("VeriGecmis").then(function (R) { GEC = R.map(function (r) { return { ad: r[0], t: Date.parse(r[1]), son: r[2] || "", bek: r[3] || "", once: r[4] || "" }; }); }).catch(bos) : 0,
       fetch("https://piyasayorum.github.io/pano/hazir/k/rakam.json?t=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (o) { RAK = o || {}; }).catch(bos)
-    ]).then(function () { if (!veri) return; var y = JSON.stringify([veri.Veriler.map(satir), Object.keys(RAK).map(function (k) { return RAK[k].son; })]); if (y !== iz) { iz = y; ciz(); } }).catch(bos);
+    ]).then(function () { if (!veri) return; var y = JSON.stringify([veri.Veriler.map(satir), Object.keys(RAK).map(function (k) { return RAK[k].son; })]); if (y !== iz) { iz = y; ciz(); sakla(); } }).catch(bos);
   }
   setInterval(function () { if (veri && !D.hidden) tazele(false); }, 180000);
 
