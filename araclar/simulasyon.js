@@ -35,7 +35,42 @@
     q("#smKod").focus(); q("#smG").onclick = kayit;
     q("#smF").onsubmit = function (x) { x.preventDefault(); var k = q("#smKod").value.replace(/\D/g, ""); if (k.length !== 6) return hata({ hata: "kod" }); var b = q(".ana"); b.disabled = true; b.textContent = "Kontrol ediliyor…"; sor({ is: "giris", eposta: ep, kod: k }).then(function (r) { if (r.ok) { jeton(r.jeton); return yukle(); } b.disabled = false; b.textContent = "Giriş yap"; hata(r); }); };
   }
-  function yukle() { kok.innerHTML = '<div class="kt gr">Simülasyon açılıyor…</div>'; sor({ is: "oku", jeton: jeton() }).then(function (r) { if (r.ok) { veri = r; return ciz(); } if (r.hata === "giris") { jeton(""); return kayit(); } kok.innerHTML = '<div class="kt gr"><p class="ht" role="alert"></p><button class="ana" type="button">Yeniden dene</button></div>'; hata(r); q(".ana").onclick = yukle; }); }
+  function yukle() { kok.innerHTML = '<div class="kt gr">Simülasyon açılıyor…</div>'; sor({ is: "oku", jeton: jeton() }).then(function (r) { if (r.ok) { veri = r; iz = ""; ciz(); return tazele(true); } if (r.hata === "giris") { jeton(""); return kayit(); } kok.innerHTML = '<div class="kt gr"><p class="ht" role="alert"></p><button class="ana" type="button">Yeniden dene</button></div>'; hata(r); q(".ana").onclick = yukle; }); }
+
+  /* Otomatik doldurma: açıklanan / önceki / piyasa sitedeki ekonomi takviminden, son kapanışlar rakam.json'dan. Bizim tahmin sütununa dokunulmaz. */
+  var TAK = [], GEC = [], RAK = {}, TB = "https://docs.google.com/spreadsheets/d/1NNWuWoloRnfT0Cb15yoi-6WQwolKv03jHlMxRFu1UnY/gviz/tq?tqx=out:csv&headers=0&sheet=";
+  function tr(v, n) { return Math.abs(v).toLocaleString("tr-TR", { minimumFractionDigits: n, maximumFractionDigits: n }); }
+  function eks(v) { return v < 0 ? "−" : ""; }
+  function yz(v) { return eks(v) + "%" + tr(v, 1); }
+  function bn(v) { return eks(v) + tr(v, 0) + " bin"; }
+  var ESL = [
+    [/çekirdek pce/i, /^Core PCE Price Index MoM/, yz], [/büyüme/i, /^GDP Growth Rate QoQ/, yz], [/[iİ]şsizlik başvuru/i, /^Initial Jobless Claims/, bn], [/[iİ]şsizlik oranı/i, /^Unemployment Rate$/, yz],
+    [/tarım dışı/i, /^Non Farm Payrolls$/, function (v) { return (v > 0 ? "+" : "") + bn(v); }], [/mal ticareti/i, /^Goods Trade Balance/, function (v) { return tr(v, 1) + " mlr $"; }], [/chicago/i, /^Chicago PMI/, function (v) { return tr(v, 1); }],
+    [/açık iş/i, /^JOLTs Job Openings$/, function (v) { return tr(v, 2) + " mn"; }], [/çekirdek tüfe/i, /^Core Inflation Rate MoM/, yz], [/üretici/i, /^PPI MoM/, yz], [/enflasyon/i, /^Inflation Rate YoY/, yz],
+    [/^fed /i, /^Fed Interest Rate Decision/, function (v) { return "%" + tr(v - .25, 2) + "–" + tr(v, 2); }]
+  ];
+  function sy(x) { var m = String(x == null ? "" : x).replace(/,/g, "").match(/-?\d+(\.\d+)?/g); return m ? +m[m.length - 1].replace(/^-(?=\d)/, /^\s*-/.test(x) || m.length < 2 ? "-" : "") : null; }
+  function gunu(t) { var A = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"], p = String(t).split(" "), a = A.indexOf(String(p[1] || "").slice(0, 3)), n = Date.now(), y = new Date().getFullYear(); if (a < 0 || !(+p[0])) return null; return [y - 1, y, y + 1].map(function (Y) { return Date.UTC(Y, a, +p[0], 12); }).sort(function (x, z) { return Math.abs(x - n) - Math.abs(z - n); })[0]; }
+  function satir(r) {
+    var k = ESL.filter(function (x) { return x[0].test(r[3]); })[0], g = gunu(r[1]); if (!k || !g) return r; r = r.slice();
+    var f = function (v) { v = sy(v); return v === null ? "" : k[2](v); }, B = TAK.concat(GEC).filter(function (x) { return k[1].test(x.ad); }), en = B.filter(function (x) { return Math.abs(x.t - g) < 2.5 * 864e5; }).sort(function (a, b) { return (b.son !== "") - (a.son !== "") || Math.abs(a.t - g) - Math.abs(b.t - g); })[0];
+    if (en) { r[9] = f(en.son) || r[9]; r[4] = f(en.once) || r[4]; r[5] = f(en.bek) || r[5]; }
+    else if (!r[4] && g > Date.now()) { var ilk = !veri.Veriler.some(function (x) { var d = gunu(x[1]); return k === ESL.filter(function (y) { return y[0].test(x[3]); })[0] && d < g && d > Date.now() - 864e5; }), s = B.filter(function (x) { return x.son !== "" && x.t < Date.now(); }).sort(function (a, b) { return b.t - a.t; })[0]; if (ilk && s) r[4] = f(s.son); }
+    return r;
+  }
+  function simdi(ad, eski) { var k = /10 yıllık/.test(ad) ? "us10y" : /Dolar endeksi/i.test(ad) ? "dxy" : /petrol/i.test(ad) ? "oil" : "", o = RAK[k]; return o && o.son ? (k === "us10y" ? "%" : "") + o.son : eski; }
+  function sonFiyat(ad) { var o = RAK[/Nasdaq/.test(ad) ? "ndx" : /S&P/.test(ad) ? "spx" : /altın/i.test(ad) ? "gold" : /Bitcoin/.test(ad) ? "btc" : ""]; if (!o || !o.son || !o.gun) return ""; var g = o.gun.replace(/^\S+\s/, ""); return g === "22 Aralık" ? "" : "<small>" + e(g) + ": " + e(o.son) + "</small>"; }
+  function csv(ad) { return fetch(TB + ad + "&_=" + Date.now(), { credentials: "omit" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return t.split("\n").slice(1).map(function (l) { return l.replace(/^"|"\s*$/g, "").split('","'); }); }); }
+  var iz = "";
+  function tazele(ilk) {
+    var bos = function () {};
+    return Promise.all([
+      csv("Takvim").then(function (R) { TAK = R.filter(function (r) { return r[1] === "USD"; }).map(function (r) { return { ad: r[0], t: Date.parse(r[2]), bek: r[5] || "", once: r[6] || "", son: r[8] || "" }; }); }).catch(bos),
+      ilk ? csv("VeriGecmis").then(function (R) { GEC = R.map(function (r) { return { ad: r[0], t: Date.parse(r[1]), son: r[2] || "", bek: r[3] || "", once: r[4] || "" }; }); }).catch(bos) : 0,
+      fetch("https://piyasayorum.github.io/pano/hazir/k/rakam.json?t=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (o) { RAK = o || {}; }).catch(bos)
+    ]).then(function () { if (!veri) return; var y = JSON.stringify([veri.Veriler.map(satir), Object.keys(RAK).map(function (k) { return RAK[k].son; })]); if (y !== iz) { iz = y; ciz(); } }).catch(bos);
+  }
+  setInterval(function () { if (veri && !D.hidden) tazele(false); }, 180000);
 
   var AD = { hafta: "1 hafta", ay: "1 ay", alti: "6 ay" };
   function sayi(x) { return +String(x).replace(/\./g, "").replace(",", "."); }
@@ -53,12 +88,12 @@
     var h = '<div class="sk" role="tablist">' + Object.keys(AD).map(function (k) { return '<button type="button" role="tab" data-s="' + k + '" aria-selected="' + (k === sek) + '">' + AD[k] + "</button>"; }).join("") + "</div>";
     h += '<p style="max-width:75ch;font-size:17px">' + e(A["ozet_" + sek]) + '</p><div class="yl">' + [["kc", "Kötü yol", ih[0], A.yol_kotu], ["ac", "Ana yol", ih[1], A.yol_ana], ["ic", "İyi yol", ih[2], A.yol_iyi]].map(function (y) { return '<div class="' + y[0] + '"><h3>' + y[1] + "</h3><b>%" + e(y[2]) + "</b><span>" + e(y[3]) + "</span></div>"; }).join("") + "</div>";
     h += "<h2>Fiyatlar nereye gider?</h2><p class='al'>" + e(A["bitis_" + sek]) + " için beklentimiz. Yüzdeler 22 Aralık kapanışına göredir.</p><div class='tb'><table class='mb fy'><thead><tr><th>Varlık</th><th class='kf'>Kötü yol</th><th class='af'>Ana yol</th><th class='if'>İyi yol</th></tr></thead><tbody>" +
-      S("Fiyatlar").map(function (r) { return "<tr><td class='gn'><b>" + e(r[1]) + "</b><small>22 Aralık: " + e(para(r[2], r[1])) + "</small></td>" + [["Kötü yol", 3, "kf"], ["Ana yol", 4, "af"], ["İyi yol", 5, "if"]].map(function (k) { return "<td data-b='" + k[0] + "'><b>" + e(para(r[k[1]], r[1])) + "</b><small class='" + k[2] + "'>" + fark(r[k[1]], r[2]) + "</small></td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+      S("Fiyatlar").map(function (r) { return "<tr><td class='gn'><b>" + e(r[1]) + "</b><small>22 Aralık: " + e(para(r[2], r[1])) + "</small>" + sonFiyat(r[1]) + "</td>" + [["Kötü yol", 3, "kf"], ["Ana yol", 4, "af"], ["İyi yol", 5, "if"]].map(function (k) { return "<td data-b='" + k[0] + "'><b>" + e(para(r[k[1]], r[1])) + "</b><small class='" + k[2] + "'>" + fark(r[k[1]], r[2]) + "</small></td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
     h += "<h2>Fiyatları sürükleyen göstergeler</h2><p class='al'>Yukarıdaki fiyatlar, bu göstergeler şöyle hareket ederse geçerlidir.</p><div class='tb'><table class='mb'><thead><tr><th>Gösterge</th><th>Şimdi</th><th class='kf'>Kötü yol</th><th class='af'>Ana yol</th><th class='if'>İyi yol</th></tr></thead><tbody>" +
-      S("Gostergeler").map(function (r) { return "<tr><td class='gn'><b>" + e(r[1]) + "</b><small>" + e(r[6]) + "<span class='tl'> · Şimdi: " + e(r[2]) + "</span></small></td><td class='ms'>" + e(r[2]) + "</td><td data-b='Kötü yol'>" + e(r[3]) + "</td><td data-b='Ana yol'>" + e(r[4]) + "</td><td data-b='İyi yol'>" + e(r[5]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+      S("Gostergeler").map(function (r) { return "<tr><td class='gn'><b>" + e(r[1]) + "</b><small>" + e(r[6]) + "<span class='tl'> · Şimdi: " + e(simdi(r[1], r[2])) + "</span></small></td><td class='ms'>" + e(simdi(r[1], r[2])) + "</td><td data-b='Kötü yol'>" + e(r[3]) + "</td><td data-b='Ana yol'>" + e(r[4]) + "</td><td data-b='İyi yol'>" + e(r[5]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     if (sek === "alti") h += "<h2>Enflasyon ne zaman gevşer?</h2><p class='al'>Manşet enflasyon ilkbaharda düşer, çünkü geçen yılın yüksek ayları hesaptan çıkar. Gıda ve enerji hariç <b>çekirdek enflasyon</b> ise %3'e yakın kalabilir. Fed ikinciye baktığı için asıl izlenecek çizgi mavi olan. Haziran verisinde manşet yeniden yükselebilir; bu yüzden mayıstaki düşük rakam yanıltıcı olabilir.</p>" + grafik(veri.Enflasyon);
-    h += "<h2>Gelecek veriler ve tahminimiz</h2><p class='al'>Saatler Türkiye saatidir. Altın renkli değer bizim tahminimizdir.</p><div class='tb'><table class='mb'><thead><tr><th>Ne zaman</th><th>Veri</th><th>Önceki</th><th>Piyasa</th><th>Bizim</th><th class='kf'>Kötü gelirse</th><th class='if'>İyi gelirse</th></tr></thead><tbody>" +
-      S("Veriler").map(function (r) { return "<tr><td class='gn'><b>" + e(r[1]) + "</b><small>" + e(r[2]) + "</small></td><td class='gn'><b style='white-space:normal'>" + e(r[3]) + "</b>" + (r[9] ? "<small>Açıklanan: " + e(r[9]) + "</small>" : "") + "</td><td data-b='Önceki'>" + (e(r[4]) || "—") + "</td><td data-b='Piyasa'>" + (e(r[5]) || "—") + "</td><td class='bz' data-b='Bizim'>" + (e(r[6]) || "—") + "</td><td class='gn'><small>" + (r[7] ? "<span class='kf tl'>Kötü: </span>" + e(r[7]) : "") + "</small></td><td class='gn'><small>" + (r[8] ? "<span class='if tl'>İyi: </span>" + e(r[8]) : "") + "</small></td></tr>"; }).join("") + "</tbody></table></div>";
+    h += "<h2>Gelecek veriler ve tahminimiz</h2><p class='al'>Saatler Türkiye saatidir. Altın renkli değer bizim tahminimizdir. Sonuçlar açıklandıkça kendiliğinden eklenir.</p><div class='tb'><table class='mb'><thead><tr><th>Ne zaman</th><th>Veri</th><th>Önceki</th><th>Piyasa</th><th>Bizim</th><th class='kf'>Kötü gelirse</th><th class='if'>İyi gelirse</th></tr></thead><tbody>" +
+      S("Veriler").map(satir).map(function (r) { return "<tr><td class='gn'><b>" + e(r[1]) + "</b><small>" + e(r[2]) + "</small></td><td class='gn'><b style='white-space:normal'>" + e(r[3]) + "</b>" + (r[9] ? "<small style='color:var(--y)'>Açıklanan: <b>" + e(r[9]) + "</b></small>" : "") + "</td><td data-b='Önceki'>" + (e(r[4]) || "—") + "</td><td data-b='Piyasa'>" + (e(r[5]) || "—") + "</td><td class='bz' data-b='Bizim'>" + (e(r[6]) || "—") + "</td><td class='gn'><small>" + (r[7] ? "<span class='kf tl'>Kötü: </span>" + e(r[7]) : "") + "</small></td><td class='gn'><small>" + (r[8] ? "<span class='if tl'>İyi: </span>" + e(r[8]) : "") + "</small></td></tr>"; }).join("") + "</tbody></table></div>";
     h += "<h2>Hesabı bozabilecek olaylar</h2><p class='al'>Yüzde, olayın gerçekleşme ihtimali için kendi tahminimizdir. Altında, gerçekleşirse ilk günlerde beklediğimiz fiyat etkisi yazar.</p>" +
       S("Olaylar").map(function (r) { return "<div class='ol'><div class='oi'>%" + e(r[3]) + "</div><div><h3>" + e(r[2]) + "</h3><small>" + e(r[1]) + "</small><p style='margin:6px 0 0;font-size:15px'>" + e(r[4]) + "</p><div class='oe'>" + ["Nasdaq", "S&P 500", "Altın", "Bitcoin"].map(function (a, i) { return "<span>" + e(a) + " <b>" + e(r[5 + i]) + "</b></span>"; }).join("") + "</div></div></div>"; }).join("");
     h += "<div class='alt'><span>Güncelleme: " + e(A.guncelleme) + ". Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. Tahminler yanılabilir.</span><button class='ln' id='smC' type='button'>Çıkış yap</button><button class='ln' id='smS' type='button'>Üyeliğimi sil</button></div>";
@@ -71,6 +106,6 @@
   /* yükseklik ve tema: Hostinger kutusu içeriğe göre uzar */
   function duzen() { try { D.documentElement.classList.toggle("acik", localStorage.getItem("py_tema") === "acik"); } catch (x) {} try { var f = window.frameElement; if (!f) return; var b = Math.ceil(kok.getBoundingClientRect().height) + 8; if (Math.abs(f.offsetHeight - b) > 3) f.style.height = b + "px"; for (var p = f.parentElement, i = 0; p && i < 3; p = p.parentElement, i++) { if (p.style.height !== "auto") p.style.height = "auto"; if (p.style.minHeight !== "0px") p.style.minHeight = "0px"; } } catch (x) {} }
   setInterval(duzen, 400);
-  if (window.PY_SIM_ONIZLEME) { veri = window.PY_SIM_ONIZLEME; sek = window.PY_SIM_SEK || sek; ciz(); } else if (jeton()) yukle(); else kayit();
+  if (window.PY_SIM_ONIZLEME) { veri = window.PY_SIM_ONIZLEME; sek = window.PY_SIM_SEK || sek; ciz(); tazele(true); } else if (jeton()) yukle(); else kayit();
   duzen();
 })();
