@@ -33,7 +33,7 @@
       var acildi = false, tikla = null, ac = function () { if (acildi) return; acildi = true; panoAc(); var n = 0, z = P.setInterval(function () { var ok = false; try { ok = !!f.contentDocument.querySelector((MOD ? "#miniKart " : "") + v.canli) && !/kleniyor…/.test((f.contentDocument.querySelector("#miniKart") || f.contentDocument.body).innerText.slice(0, 200)); } catch (e) {} if (ok) { P.clearInterval(z); f.style.height = Math.ceil(kutu.getBoundingClientRect().height) + "px"; S.innerHTML = "<slot></slot>"; if (tikla) try { var q = [].filter.call(f.contentDocument.querySelectorAll("[onclick]"), function (e) { return e.getAttribute("onclick") === tikla; })[0]; if (q) q.click(); } catch (e) {} } else if (++n > 100) P.clearInterval(z); }, 300); };
       S.addEventListener("click", function (e) { var t = e.target.closest ? e.target.closest("[data-ol],button,select,svg") : null; if (!t || (e.target.closest("a[href]") && !t.hasAttribute("data-ol"))) return; tikla = t.getAttribute("data-ol") || tikla; t.style.opacity = ".6"; ac(); });
       S.addEventListener("focusin", function (e) { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) ac(); });
-      if (MOD === "takvim") P.setTimeout(ac, 5000);
+      if (MOD === "takvim" || MOD === "para") P.setTimeout(ac, 4000);
       return;
     }
     if (v.canli) { /* etkileşimli bölüm: kopya hemen görünür, canlı sürüm arkada açılır ve hazır olunca sessizce yerine geçer */
@@ -49,6 +49,10 @@
     }
   }
   if (!P) return tam();
+  if (DOSYA === "tam") try { /* telefonda Piyasa Durumu, sade Cep görünümünde açılır (panodaki kuralın aynısı) */
+    var sq = P.location.search; if (/[?&]tam=1/.test(sq)) P.sessionStorage.setItem("py_tam", "1");
+    if (/(^|\.)piyasayorum\.com$/.test(P.location.hostname) && P.sessionStorage.getItem("py_tam") !== "1" && (P.matchMedia("(max-width: 760px)").matches || /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent))) { P.location.replace("/cep#pano"); return; }
+  } catch (e) {}
   var YOL = DOSYA ? "hazir/k/" + DOSYA + ".json" : "hazir/ana.json";
   sirayla(["https://piyasayorum.github.io/pano/" + YOL + "?t=" + dk(), "https://raw.githubusercontent.com/piyasayorum/pano/main/" + YOL + "?t=" + dk()],
     function (t) { try { var o = JSON.parse(t); return !!(DOSYA ? o.html : o[MOD]) && Date.now() - Date.parse(o.t) < SINIR; } catch (e) { return false; } },
