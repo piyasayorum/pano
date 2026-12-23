@@ -81,7 +81,7 @@
     F = ((J.tahmin || {}).basvuru || []).map(function (q) { return { t: Date.parse(q[0] + "T00:00:00Z"), v: q[1], f: 1 }; }); ESKI = (J.tahmin || {}).eski || []; TTAR = (J.tahmin || {}).tarih || "bugünkü"; etkenKur(J);
     FE = F.filter(function (q) { return q.t <= P[P.length - 1].t; }); F = F.filter(function (q) { return q.t > P[P.length - 1].t; });
     var KS = FE.map(function (q) { var p = P.find(function (z) { return Math.abs(z.t - q.t) < 3 * GUN; }); return p ? Math.abs(p.v - q.v) : null; }).filter(function (v) { return v !== null; });
-    KR = KS.length ? "TAHMİN KARNESİ: " + KS.length + " HAFTADA ORTALAMA SAPMA " + sy(KS.reduce(function (a, v) { return a + v; }, 0) / KS.length, 1) + " BİN KİŞİ" : "TAHMİN KARNESİ: İLK SONUÇ 7 OCAK 2027'DE";
+    KR = KS.length ? "TAHMİN KARNESİ: " + KS.length + " HAFTADA ORTALAMA SAPMA " + sy(KS.reduce(function (a, v) { return a + v; }, 0) / KS.length, 1) + " BİN KİŞİ" : "TAHMİN KARNESİ: İLK SONUÇ 31 ARALIK'TA";
     ciz(); var w0 = el.clientWidth; window.addEventListener("resize", function () { if (el.clientWidth !== w0) { w0 = el.clientWidth; ciz(); } }); setInterval(boy, 600); boy();
   }).catch(function (e) { el.innerHTML = '<div class="g"><h2>' + AD + '</h2><p class="nt">Grafik şu an yüklenemedi. Sayfayı yenileyip yeniden deneyin.</p></div>'; boy(); });
 })();
