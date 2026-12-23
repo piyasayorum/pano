@@ -33,3 +33,7 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
 })();
+
+
+/* 23 Aralık: sol menü denemesi, yalnızca Simülasyon sayfasında. Kaldırmak için bu bölümü silin. */
+(function () { if (!/^\/simulasyon\/?$/.test(location.pathname) || window.top !== window) return; var s = document.createElement("script"); s.src = "https://piyasayorum.github.io/pano/araclar/menu.js?t=" + Math.floor(Date.now() / 300000); document.head.appendChild(s); })();
