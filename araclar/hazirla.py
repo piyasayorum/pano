@@ -153,4 +153,4 @@ async def main():
   json.dump(sonuc, open(os.environ.get("CIKTI", CIKTI), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
   print({k: len(json.dumps(v)) for k, v in sonuc.items() if isinstance(v, dict)})
 asyncio.run(main())
-# v2
+# v3
