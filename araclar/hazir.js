@@ -12,7 +12,7 @@
     if (bitti) return; bitti = true; panoAc();
   }
   function panoAc() {
-    var BOY = "(function(){var f=window.frameElement;if(!f)return;function s(){var d=document,b=d.getElementById('miniKart'),h=b?Math.ceil(b.getBoundingClientRect().height)+4:Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);if(h>40&&h<30000&&Math.abs(f.offsetHeight-h)>4){f.style.height=h+'px';}}setInterval(s,700);s();})();";
+    var BOY = "(function(){var f=window.frameElement;if(!f)return;function s(){var d=document,b=d.getElementById('miniKart'),h=b?Math.ceil(b.getBoundingClientRect().height)+(b.querySelector('#barometre')?16:4):Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);if(h>40&&h<30000&&Math.abs(f.offsetHeight-h)>4){f.style.height=h+'px';}}setInterval(s,700);s();})();";
     var uygun = function (k) { return typeof k === "string" && k.indexOf("APP_VERSION") > 0 && /<script/i.test(k); };
     var yaz = function (kod) { var h = kod.indexOf("<head>"), b; if (MOD) kod = kod.slice(0, h + 6) + "<script>window.PY_MINI=\"" + MOD + "\";<\/script>" + kod.slice(h + 6); b = kod.lastIndexOf("</body>"); if (MOD && b > 0) kod = kod.slice(0, b) + "<script>" + BOY + "<\/script>" + kod.slice(b); document.open(); document.write(kod); document.close(); };
     sirayla(["https://piyasayorum.github.io/pano/index.html?t=" + dk(), "https://cdn.jsdelivr.net/gh/piyasayorum/pano@main/index.html"], uygun, function (k) { try { localStorage.setItem("py_yukleyici_kod", k); } catch (e) {} yaz(k); }, function () { var k = null; try { k = localStorage.getItem("py_yukleyici_kod"); } catch (e) {} if (uygun(k)) yaz(k); });
