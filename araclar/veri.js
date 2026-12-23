@@ -17,7 +17,7 @@
       if ((k.getAttribute("data-tema") === "acik") !== a) k.setAttribute("data-tema", a ? "acik" : "koyu");
       if (!V) return; var m = k.getAttribute("data-py-blok"), o = V[m], ic = k.firstElementChild; if (!o || !o.html || !ic) return;
       if (ic.getAttribute("data-t") !== V.t) {
-        var s = k.previousElementSibling; if (o.ycss && s && s.tagName === "STYLE" && s.textContent !== o.ycss) s.textContent = o.ycss;
+        var s = document.querySelector('style[data-py-css="' + m + '"]'); if (o.ycss) { if (!s) { s = document.createElement("style"); s.setAttribute("data-py-css", m); document.head.appendChild(s); } if (s.textContent !== o.ycss) s.textContent = o.ycss; }
         ic.innerHTML = o.html; ic.setAttribute("data-t", V.t); if (o.pf && (pb !== "usd" || dn !== "h")) pf(k);
       }
       k.classList.add("taze");
