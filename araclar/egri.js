@@ -31,7 +31,7 @@
   function bp(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(Math.round(n)) + " bp"; }
   function tarih(s) { var p = s.split("-"); return +p[2] + " " + AYU[+p[1] - 1]; }
 
-  el.innerHTML = '<div class="c g"><h3>📉 Getiri Eğrisi: 10 yıllık − 2 yıllık</h3><p>Yükleniyor…</p></div>';
+  el.innerHTML = '<div class="c g"><h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> Getiri Eğrisi: 10 yıllık − 2 yıllık</h3><p>Yükleniyor…</p></div>';
 
   fetch("https://docs.google.com/spreadsheets/d/" + SHEET + "/gviz/tq?tqx=out:csv&headers=1&sheet=Egri&_=" + Date.now())
     .then(function (r) { return r.text(); })
@@ -85,7 +85,7 @@
         '<text x="' + (pl + 8) + '" y="' + (ys(0) + 14) + '" font-size="11" fill="#fca5a5">0 çizgisinin altı = ters eğri</text></svg>';
 
       el.innerHTML = '<div class="c g">' +
-        '<h3>📉 Getiri Eğrisi: 10 yıllık − 2 yıllık</h3><div class="alt">ABD Hazinesi verisi · son veri ' + tarih(son.d) + ' · her gün kendiliğinden güncellenir</div>' +
+        '<h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> Getiri Eğrisi: 10 yıllık − 2 yıllık</h3><div class="alt">ABD Hazinesi verisi · son veri ' + tarih(son.d) + ' · her gün kendiliğinden güncellenir · büyütmek için grafiğe tıklayın</div>' +
         '<div class="ust"><div><div class="buyuk">' + bp(son.f).replace(" bp", "") + '<small>baz puan</small></div><span class="etk ' + cls + '">' + etk + '</span></div>' +
         '<div class="cips"><div class="cip"><span>10 yıllık</span><b>%' + tr(son.y10, 2) + '</b></div><div class="cip"><span>2 yıllık</span><b>%' + tr(son.y2, 2) + '</b></div>' +
         '<div class="cip"><span>3 aylık</span><b>' + (son.a3 === null ? "—" : "%" + tr(son.a3, 2)) + '</b></div><div class="cip"><span>10Y − 3 ay</span><b>' + (son.f3 === null ? "—" : bp(son.f3)) + '</b></div></div></div>' +
@@ -94,5 +94,5 @@
         '<div class="not">1 baz puan (bp) = 0,01 puan. Eğri, kısa ve uzun vadeli faizlerin farkıdır: pozitifse uzun vade daha çok kazandırır (normal), negatifse "ters eğri" denir. Yorumlar veriden otomatik üretilir; yatırım tavsiyesi değildir.</div>' +
         '</div>';
     })
-    .catch(function () { el.innerHTML = '<div class="c"><h3>📉 Getiri Eğrisi</h3><p>Veri şu an yüklenemedi, biraz sonra tekrar deneyin.</p></div>'; });
+    .catch(function () { el.innerHTML = '<div class="c"><h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> Getiri Eğrisi</h3><p>Veri şu an yüklenemedi, biraz sonra tekrar deneyin.</p></div>'; });
 })();

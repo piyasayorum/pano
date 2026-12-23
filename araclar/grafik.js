@@ -32,7 +32,7 @@
   function trY(v) { return Number(v).toLocaleString("tr-TR", { minimumFractionDigits: C.dec, maximumFractionDigits: C.dec }); }
   function gun(d) { var p = d.split("-"); return +p[2] + " " + AY[+p[1] - 1]; }
   function getir(q) { return fetch("https://docs.google.com/spreadsheets/d/" + SHEET + "/gviz/tq?tqx=out:csv&headers=0&" + q + "&_=" + Date.now()).then(function (r) { return r.text(); }); }
-  el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + ': son 1 ay</h3><div class="alt">Yükleniyor…</div></div>';
+  el.innerHTML = '<div class="g"><h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> ' + C.ad + ': son 1 ay</h3><div class="alt">Yükleniyor…</div></div>';
 
   Promise.all([getir("sheet=" + (C.egri ? "Egri" : C.hisse ? "Hisseler" : "Fiyatlar")), getir("gid=0"), fetch("https://piyasayorum.github.io/pano/araclar/olaylar.json?_=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).catch(function () { return {}; })])
     .then(function (R) {
@@ -125,7 +125,7 @@
           var X = xs(q), Y = Hh - 37 - (say[q] - 1) * 24, ip = gun(d) + ": " + AD[r[1]] + " saat " + r[2] + (r[3] ? ", kalktı " + r[3] : "");
           g += '<g transform="translate(' + X + ' ' + Y + ')"><title>' + ip + '</title><circle r="10.5" fill="' + RK[r[1]] + '" stroke="#fff" stroke-width="1.4"/><path d="M-5 3.6H5L3.6 1.4V-1.6A3.6 3.6 0 0 0-3.6-1.6V1.4ZM-1.5 5a1.6 1.6 0 0 0 3 0ZM-1-5.4a1 1 0 0 1 2 0Z" fill="#fff"/>' + (r[3] ? '<path d="M-7.500 -7.500L7.500 7.500M7.500 -7.500L-7.500 7.500" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/><path d="M-7.500 -7.500L7.500 7.500M7.500 -7.500L-7.500 7.500" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/>' : "") + '</g>'; });
         var orn = function (t) { var L = AL.filter(function (r) { return r[1] === t && r[5]; }), k = L.filter(function (r) { var v = parseFloat(r[4]); return t === "dusus" ? v < 0 : v > 0; }).length; return L.length >= 5 ? " %" + Math.round(100 * k / L.length) : ""; };
-        el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + ': son 1 ay</h3><div class="alt">Günlük kapanışlar · ' + gun(ilk.d) + ' – ' + gun(son.d) + ' · ▲ tepe ▼ dip · numaralar önemli olaylar</div>' +
+        el.innerHTML = '<div class="g"><h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> ' + C.ad + ': son 1 ay</h3><div class="alt">Günlük kapanışlar · ' + gun(ilk.d) + ' – ' + gun(son.d) + ' · ▲ tepe ▼ dip · numaralar önemli olaylar · büyütmek için grafiğe tıklayın</div>' +
           '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + C.ad + ' son bir ay grafiği">' + g + '</svg>' +
           (cn ? '<div class="not" style="font-size:12px;color:inherit;opacity:.85">🔔 <b style="color:#ef4444">Kırmızı çan</b>: düşüş erken uyarısı (başarı' + orn("dusus") + ') · <b style="color:#22c55e">yeşil çan</b>: çıkış erken uyarısı (başarı' + orn("cikis") + '). Çarpılıysa uyarı aynı gün kalktı. Uyarılar Nasdaq 100 içindir; başarı, hareketin o gün kapanışa kadar sürmesidir. Kesinlik değildir.</div>' : "") +
           (T.length ? '<label class="tk"><input type="checkbox" id="grTk"' + (acik ? " checked" : "") + '> 🎯 Tahminlerimizi de göster <small>(turuncu kesikli çizgi)</small></label>' : "") +
@@ -141,7 +141,7 @@
         AL = csv(t).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && (r[1] === "dusus" || r[1] === "cikis"); }); if (AL.length) ciz();
       }).catch(function () {});
     })
-    .catch(function () { el.innerHTML = '<div class="g"><h3>📈 ' + C.ad + '</h3><div class="alt">Grafik şu an yüklenemedi.</div></div>'; });
+    .catch(function () { el.innerHTML = '<div class="g"><h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> ' + C.ad + '</h3><div class="alt">Grafik şu an yüklenemedi.</div></div>'; });
 })();
 /* v5: Hostinger bölümü grafiğin boyuna göre uzasın (pano ile aynı yöntem; yazılar üst üste binmesin) */
 (function () {
