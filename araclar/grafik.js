@@ -12,6 +12,7 @@
     btc: { col: 4, ad: "Bitcoin", dogru: 1, dec: 0, on: "$" }, us10y: { egri: 1, ad: "ABD 10Y Tahvil", dec: 2, son: "%" },
     gram: { gram: 1, ad: "Gram Altın", tahminAd: "Ons Altın", dec: 0, son: " ₺" }
   };
+  var OYN = { ndx: 1, spx: .8, gold: 1, silver: 1.3, us10y: 1.5, dxy: .5, btc: 2.5, oil: 1.8, gram: 1 }; // panodaki oynaklık katsayıları
   var sc = document.currentScript, V = (sc.getAttribute("data-v") || "ndx").toLowerCase(), C = CFG[V];
   if (!C) C = { hisse: V.toUpperCase(), ad: sc.getAttribute("data-ad") || V.toUpperCase(), dec: 2, on: "$" }; // hisse senedi (Hisseler sekmesi)
   var GUN = +(sc.getAttribute("data-gun") || 23);
@@ -22,8 +23,8 @@
     '.g{background:#111827;border:1px solid #263042;border-radius:16px;padding:14px 14px 10px}.g h3{margin:0;font-size:17px;color:#c5a059}.g .alt{font-size:12px;color:#94a3b8;margin:2px 0 8px}' +
     '.g svg{width:100%;height:auto;display:block}.ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:12.5px;color:#cbd5e1}.ol b{color:#fde68a;margin-right:4px}' +
     '.ozet{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#cbd5e1;margin-top:6px}.ozet b{color:#f8fafc}.not{font-size:11px;color:#64748b;margin-top:6px}' +
-    '.tk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:#fde68a;cursor:pointer}.tk small{color:#94a3b8}.tk input{accent-color:#f59e0b;width:16px;height:16px}.tsat{margin-top:4px}' +
-    'html.acik .g{background:#fff;border-color:#e2e8f0}html.acik .ol,html.acik .ozet{color:#334155}html.acik .ozet b{color:#0f172a}';
+    '.tk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:#fde68a;cursor:pointer}.tk small{color:#94a3b8}.tk input{accent-color:#f59e0b;width:16px;height:16px}.tsat{margin-top:6px;gap:8px}.bo-l{padding:9px 12px;border-radius:10px;background:rgba(148,163,184,.09);font-size:13.5px}.bo-y{display:block;margin-top:3px;font-size:19px;font-weight:800;letter-spacing:.01em}.bo-y em{font-style:normal;font-size:13px;font-weight:700;margin-left:6px;color:#cbd5e1}.bo-y.iyi{color:#4ade80}.bo-y.orta{color:#fbbf24}.bo-y.kotu{color:#f87171}.bo-y.bek{color:#cbd5e1;font-size:15px}.bo-o{margin-top:8px;font-size:15px;font-weight:800;color:#fde68a}' +
+    'html.acik .g{background:#fff;border-color:#e2e8f0}html.acik .ol,html.acik .ozet{color:#334155}html.acik .ozet b{color:#0f172a}html.acik .bo-y em,html.acik .bo-y.bek{color:#475569}html.acik .bo-y.iyi{color:#15803d}html.acik .bo-y.orta{color:#9a5b00}html.acik .bo-y.kotu{color:#b91c1c}html.acik .bo-o{color:#8a5a00}';
   document.head.appendChild(css);
   var AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
   function num(s) { var v = parseFloat(String(s == null ? "" : s).replace(/\./g, function (m, i, t) { return /,/.test(t) ? "" : "."; }).replace(",", ".")); return isFinite(v) ? v : null; }
@@ -105,15 +106,18 @@
         var alan = path + "L" + Xs + " " + (Hh - pb) + "L" + xs(0) + " " + (Hh - pb) + "Z";
         g += '<defs><linearGradient id="grG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".25"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><path d="' + alan + '" fill="url(#grG)"/><path d="' + path + '" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round"/>';
         // tahmin çizgileri (kesikli turuncu): önceki Cuma kapanışından günlük hedeflere
-        var tSat = [];
+        var tSat = [], BO = [];
         if (acik) T.forEach(function (w) {
           var pts = [[ix(w.bd), w.bas]].concat(w.g.filter(function (x) { return ix(x.d) >= 0; }).map(function (x) { return [ix(x.d), x.v]; }));
           if (pts[0][0] < 0) pts.shift(); if (pts.length < 2) return;
           g += '<path d="' + pts.map(function (p, q) { return (q ? "L" : "M") + xs(p[0]).toFixed(1) + " " + ys(p[1]).toFixed(1); }).join("") + '" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/>';
           pts.slice(1).forEach(function (p) { g += '<circle cx="' + xs(p[0]) + '" cy="' + ys(p[1]) + '" r="3" fill="#f59e0b"/>'; });
-          var son = w.g[w.g.length - 1], gercek = P.filter(function (p) { return p.d <= son.d && p.d >= w.k; }), gs = gercek.length ? gercek[gercek.length - 1] : null;
-          var bitti = gs && gs.d >= son.d;
-          tSat.push('<li><b style="color:#f59e0b">' + gun(w.k) + ' haftası</b> Cuma hedefimiz ' + tr(son.v) + (bitti ? ' · gerçekleşen ' + tr(gs.v) + ' (' + (gs.v >= son.v ? "+" : "−") + tr(Math.abs(gs.v - son.v)) + ' puan)' : gs ? ' · şu an ' + tr(gs.v) : ' · hafta henüz başlamadı') + '</li>');
+          var acG = w.g.filter(function (x) { return !x.kapali; }), son = acG.length ? acG[acG.length - 1] : w.g[w.g.length - 1], gercek = P.filter(function (p) { return p.d <= son.d && p.d >= w.k; }), gs = gercek.length ? gercek[gercek.length - 1] : null;
+          var bitti = gs && (gs.d >= son.d || P[n0 - 1].d > w.g[w.g.length - 1].d);
+          /* 23 Aralık: başarı oranı her varlığın grafiğinde standarttır; hesap panodaki "Tahmin Başarısı" ile aynıdır (yayınlanmış puanlama) */
+          var bo = null, yonD = null; if (bitti) { var bk = son.v / w.bas - 1, gk = gs.v / w.bas - 1; bo = Math.max(0, Math.min(100, Math.floor(100 - Math.abs(gk - bk) * 100 / (OYN[V] || 1) * 10))); yonD = (gk >= 0) === (bk >= 0); BO.push(bo); }
+          tSat.push('<li class="bo-l"><div><b style="color:#f59e0b">' + gun(w.k) + ' haftası</b> Cuma hedefimiz ' + tr(son.v) + (bitti ? ' · gerçekleşen ' + tr(gs.v) + ' (' + (gs.v >= son.v ? "+" : "−") + trY(Math.abs(gs.v - son.v)) + ' puan)' : gs ? ' · şu an ' + tr(gs.v) : ' · hafta henüz başlamadı') + '</div>' +
+            (bitti ? '<strong class="bo-y ' + (bo >= 70 ? "iyi" : bo >= 50 ? "orta" : "kotu") + '">BAŞARI ORANIMIZ: %' + bo + ' <em>' + (yonD ? "YÖN DOĞRU" : "YÖN YANLIŞ") + '</em></strong>' : '<strong class="bo-y bek">BAŞARI ORANIMIZ: <em>CUMA KAPANIŞINDA BELLİ OLACAK</em></strong>') + '</li>');
         });
         piv.forEach(function (p) { var X = xs(ix(P[p.i].d)), Y = ys(P[p.i].v), up = p.t === "tepe", renk = up ? "#86efac" : "#fca5a5";
           var tx = Math.min(Math.max(X, pl + 40), W - pr - 40);
@@ -129,7 +133,7 @@
           '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + C.ad + ' son bir ay grafiği">' + g + '</svg>' +
           (cn ? '<div class="not" style="font-size:12px;color:inherit;opacity:.85">🔔 <b style="color:#ef4444">Kırmızı çan</b>: düşüş erken uyarısı (başarı' + orn("dusus") + ') · <b style="color:#22c55e">yeşil çan</b>: çıkış erken uyarısı (başarı' + orn("cikis") + '). Çarpılıysa uyarı aynı gün kalktı. Uyarılar Nasdaq 100 içindir; başarı, hareketin o gün kapanışa kadar sürmesidir. Kesinlik değildir.</div>' : "") +
           (T.length ? '<label class="tk"><input type="checkbox" id="grTk"' + (acik ? " checked" : "") + '> 🎯 Tahminlerimizi de göster <small>(turuncu kesikli çizgi)</small></label>' : "") +
-          (acik && tSat.length ? '<ul class="ol tsat">' + tSat.join("") + '</ul>' : "") +
+          (acik && tSat.length ? '<ul class="ol tsat">' + tSat.join("") + '</ul>' + (BO.length > 1 ? '<div class="bo-o">SON ' + BO.length + ' HAFTANIN ORTALAMASI: %' + Math.round(BO.reduce(function (a, b) { return a + b; }, 0) / BO.length) + '</div>' : "") + '<div class="not">Başarı oranı, Cuma hedefimizin Cuma kapanışına ne kadar yakın olduğunu 0–100 arasında gösterir.</div>' : "") +
           '<div class="ozet"><span>Son kapanış: <b>' + tr(son.v) + '</b></span><span>1 ayda: <b style="color:' + (deg >= 0 ? "#86efac" : "#fca5a5") + '">' + (deg >= 0 ? "+%" : "−%") + Math.abs(deg).toFixed(1).replace(".", ",") + '</b></span><span>Ayın zirvesi: <b>' + tr(P[mx].v) + '</b> (' + gun(P[mx].d) + ')</span><span>Ayın dibi: <b>' + tr(P[mn].v) + '</b> (' + gun(P[mn].d) + ')</span></div>' +
           (liste.length ? '<ul class="ol">' + liste.map(function (x, q) { return '<li><b>' + (q + 1) + '</b>' + gun(x.o.d) + ': ' + x.o.t + '</li>'; }).join("") + '</ul>' : "") +
           '<div class="not">' + (C.fon ? 'Değerler ' + C.fon + ' fonu üzerinden hesaplanır; yaklaşıktır.' : C.egri ? 'Kaynak: ABD Hazinesi günlük getiri verisi.' : C.gram ? 'Ons altın ve Dolar/TL kapanışlarından hesaplanır; yaklaşıktır.' : 'Günlük kapanış fiyatları.') + '</div></div>';
