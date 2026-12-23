@@ -19,24 +19,27 @@ YEDEK = {
   "hisse": "document.querySelectorAll('#miniKart .hr[data-ara]').length >= 10",
 }
 # Ayri dosyalar: her kutunun kendi kucuk kopyasi -> hazir/k/<ad>.json. (ad, MOD, sayfa adresi, hazir kosulu, canlida beklenen oge)
+_AY = " && !!document.querySelector('#miniKart .mk-ay')"
 _K = "document.querySelectorAll('#miniKart .mk-gun').length >= 2 && !!document.querySelector('#miniKart .mk-ay') && !/hafta başında açıklanır|kleniyor/.test(document.querySelector('#miniKart').innerText)"
 _KH = "!!document.querySelector('#miniKart .mk-hf, #miniKart .mk-hafta')"
 _L = "document.querySelector('#miniKart').innerText.length > 150 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)"
 _T = "document.querySelectorAll('td .day-card, td').length > 6 && !!document.querySelector('table') && /Gerçekleşme/.test(document.body.innerText)"
 _P = {"ndx": "nasdaq-us-tech-100", "spx": "sp-500-endeksi-yorum", "gold": "ons-altin-yorum", "gram": "gram-altin-yorum", "silver": "gumus-yorum", "btc": "bitcoin-yorum", "dxy": "dolar-endeksi-dxy", "us10y": "abd-tahvilleri", "oil": "petrol-brent-and-wti"}
-AYRI = [("kart-" + k, "kart", v, f"{_K} && {_KH}", ".mk-ay") for k, v in _P.items()]
-AYRI += [("lig-" + k, "lig", v, _L, "table, .lg-tbl, div") for k, v in _P.items()]
+AYRI = [("kart-" + k, "kart", v, f"{_K if k not in ('gram', 'silver') else _K.replace(_AY, '')} && {_KH}", ".mk-gun") for k, v in _P.items()]
+AYRI += [("lig-" + k, "lig", v, _L, "div") for k, v in _P.items()]
 AYRI += [("krsen", "krsen", "bitcoin-yorum", "document.querySelectorAll('#miniKart table tr').length >= 4", "table"), ("kripto", "kripto", "bitcoin-yorum", "document.querySelectorAll('#miniKart table tr').length >= 0 && document.querySelector('#miniKart').innerText.length > 2500 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)", "svg")]
 AYRI += [("kripto-" + k.lower(), f"kripto:{k}/USD", v, "document.querySelector('#miniKart').innerText.length > 900 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)", "table") for k, v in {"ETH": "ethereum-yorum", "XRP": "xrp-yorum", "BNB": "bnb-yorum", "SOL": "solana-yorum", "TRX": "tron-yorum", "ADA": "cardano-yorum", "ZEC": "zcash-yorum"}.items()]
 AYRI += [("hisse", "hisse", "abd-hisse-senetleri", YEDEK["hisse"], ".hr[data-ara]"), ("takvim", "takvim", "ekonomi-takvimi", YEDEK["takvim"], ".vt-bizim"), ("para", "para", "paranin-nabzi", "document.querySelector('#miniKart').innerText.length > 4000 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)", ".hp-skor")]
-AYRI += [("tam-" + k, "", _P[k], _T, "table") for k in ("ndx", "dxy", "us10y", "oil")] + [("tam-vix", "", "vix-korku-endeksi", _T, "table"), ("tam", "", "piyasa-durumu", _T, "table")]
+AYRI += [("tam-" + k, "", _P[k], _T, ".as-line") for k in ("ndx", "dxy", "us10y", "oil")] + [("tam-vix", "", "vix-korku-endeksi", _T, ".as-line"), ("tam", "", "piyasa-durumu", _T, ".as-line")]
 RAKAM = """() => { const m = e => e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; const G = [...document.querySelectorAll('#miniKart .mk-gun')], g = G.find(x => /kapanışı/.test(m(x))), t = G.find(x => /beklentimiz/.test(m(x))), o = {};
   if (g) { o.gun = m(g.querySelector('.mk-tar')).replace(' kapanışı', ''); o.son = m(g.querySelector('.px')); o.degisim = m(g.querySelector('.pc')); } if (t) { o.tgun = m(t.querySelector('.mk-tar')).replace(' beklentimiz', ''); o.tpx = m(t.querySelector('.px')); o.tyon = m(t.querySelector('.pc')); }
   const h = document.querySelector('#miniKart .mk-hf b, #miniKart .mk-hafta b'); if (h) o.hedef = m(h).split(' ')[0]; const A = [...document.querySelectorAll('#miniKart .mk-ay:not(.mk-hafta) > div')].slice(0, 2).map(x => [m(x.querySelector('span')), m(x.querySelector('b')).split(' ')[0]]); if (A[0]) { o.ay1 = A[0][0]; o.ay1px = A[0][1]; } if (A[1]) { o.ay2 = A[1][0]; o.ay2px = A[1][1]; } return o; }"""
 TOPLA = r"""() => { // kullanilan stil kurallarini ayiklar, golge kutuya (shadow DOM) uyarlar
   const kok = document.getElementById("miniKart"), anim = new Set();
-  const uyar = q => q.replace(/html\.tema-acik/g, ":host([data-tema='acik'])").replace(/:root|^html$/g, ":host").replace(/^body(\.mini)?\s*/, "");
-  const tutar = q => { const t = q.replace(/html\.tema-acik|body\.mini|^html\s|^body\s/g, "").replace(/::?(before|after|marker|placeholder|-webkit-[\w-]+)/g, "").replace(/:(hover|focus-visible|focus-within|focus|active|visited)/g, "").trim();
+  const tam = !!document.getElementById("mkTam"); // tam panoda body/html siniflari ic kutuya (mkTam) tasinir
+  const T0 = q => !tam ? q : q.replace(/^html((?:\.(?!tema-acik)[\w-]+|:not\([^)]*\))+)\s+body/, "body$1").replace(/^html((?:\.(?!tema-acik)[\w-]+|:not\([^)]*\))+)/, "#mkTam$1").replace(/(^|\s)body(?=[\s.:#>]|$)/, "$1#mkTam");
+  const uyar = q => T0(q).replace(/html\.tema-acik/g, ":host([data-tema='acik'])").replace(/:root|^html$/g, ":host").replace(/^body(\.mini)?\s*/, "");
+  const tutar = q => { const t = T0(q).replace(/html\.tema-acik|body\.mini|^html\s|^body\s/g, "").replace(/::?(before|after|marker|placeholder|-webkit-[\w-]+)/g, "").replace(/:(hover|focus-visible|focus-within|focus|active|visited)/g, "").trim();
     if (!t || t === "*" ) return q.includes("*"); if (/^(html|body|:root)$/.test(t)) return false; try { return kok.matches(t) || !!kok.querySelector(t); } catch (e) { return false; } };
   const gez = R => { let o = ""; for (const r of R) { if (r.type === 1) { const S = r.selectorText.split(/,(?![^(]*\))/).map(x => x.trim()); if (S.length === 1 && S[0] === ":root") { o += ":host{" + r.style.cssText + "}"; continue; } const k = S.filter(tutar).map(uyar).filter(Boolean); if (k.length) { o += k.join(",") + "{" + r.style.cssText + "}"; const a = r.style.animationName; if (a) a.split(",").forEach(x => anim.add(x.trim())); } }
       else if (r.type === 4) { const i = gez(r.cssRules); if (i) o += "@media " + r.conditionText + "{" + i + "}"; } } return o; };
@@ -116,7 +119,7 @@ async def main():
           await sf.wait_for_function(f"(() => {{ try {{ return {kosul}; }} catch (e) {{ return false; }} }})()", timeout=60000)
           await sf.wait_for_timeout(6000)
           if not mod: # tam pano: butun govde tek kutuya alinir, stiller buna gore ayiklanir
-            await sf.evaluate("""() => { document.querySelectorAll('.modal-backdrop, #tfModal, #cepApp').forEach(e => e.remove()); const k = document.createElement('div'); k.id = 'miniKart'; [...document.body.children].forEach(e => { if (!/^(SCRIPT|STYLE)$/.test(e.tagName)) k.appendChild(e); }); document.body.appendChild(k); const g = getComputedStyle(document.body); k.style.cssText = 'padding:' + g.padding + ';background:' + g.background; document.body.style.padding = '0'; }""")
+            await sf.evaluate("""() => { document.querySelectorAll('.modal-backdrop, #tfModal, #cepApp').forEach(e => e.remove()); const g = getComputedStyle(document.body), pd = g.padding; const k = document.createElement('div'), m = document.createElement('div'); k.id = 'miniKart'; m.id = 'mkTam'; m.className = (document.body.className + ' ' + document.documentElement.className.replace(/tema-acik/g, '')).trim(); [...document.body.children].forEach(e => { if (!/^(SCRIPT|STYLE)$/.test(e.tagName)) m.appendChild(e); }); k.appendChild(m); document.body.appendChild(k); document.body.className = ''; document.body.style.cssText = 'padding:0!important;margin:0!important'; m.style.cssText = 'padding:' + pd; }""")
           html = await sf.evaluate("""() => { const k = document.getElementById('miniKart').cloneNode(true); k.querySelectorAll('script,style').forEach(e => e.remove()); k.querySelectorAll('*').forEach(e => { for (const a of [...e.attributes]) if (/^on/.test(a.name)) { if (a.name === 'onclick') e.setAttribute('data-ol', a.value); else if (!e.hasAttribute('data-ol')) e.setAttribute('data-ol', ''); e.removeAttribute(a.name); } }); return (k.getAttribute('style') ? '<div style="' + k.getAttribute('style').replace(/"/g, "'") + '">' + k.innerHTML + '</div>' : k.innerHTML); }""")
           css = (await sf.evaluate(TOPLA))["css"]
           if re.search(r"[Tt]welve|\bundefined\b|\bNaN\b", html): raise ValueError("icerik uygun degil")

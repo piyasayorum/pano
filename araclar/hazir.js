@@ -1,7 +1,7 @@
-/* PiyasaYorum hafif yükleyici v2 — hazır yazılı kopyayı sayfaya koyar; kopya yoksa ya da bayatsa (30 saat) panonun kendisini açar.
+/* PiyasaYorum hafif yükleyici v3 — hazır yazılı kopyayı sayfaya koyar; kopya yoksa ya da bayatsa (30 saat) panonun kendisini açar.
    Kullanım: <script src="https://piyasayorum.github.io/pano/araclar/hazir.js" data-mod="vitrin"></script> */
 (function () {
-  var MOD = document.currentScript.getAttribute("data-mod"), bitti = false, SINIR = 30 * 3600 * 1000;
+  var CS = document.currentScript, MOD = CS.getAttribute("data-mod"), DOSYA = CS.getAttribute("data-dosya"), bitti = false, SINIR = 30 * 3600 * 1000;
   var f = null, P = null; try { f = window.frameElement; P = window.parent !== window && f ? window.parent : null; if (P) P.document.body; } catch (e) { P = null; }
   function dk() { return Math.floor(Date.now() / 300000); }
   function sirayla(adresler, uygun, tamam, olmadi) {
@@ -14,7 +14,7 @@
   function panoAc() {
     var BOY = "(function(){var f=window.frameElement;if(!f)return;function s(){var d=document,b=d.getElementById('miniKart'),h=b?Math.ceil(b.getBoundingClientRect().height)+4:Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);if(h>40&&h<30000&&Math.abs(f.offsetHeight-h)>4){f.style.height=h+'px';}}setInterval(s,700);s();})();";
     var uygun = function (k) { return typeof k === "string" && k.indexOf("APP_VERSION") > 0 && /<script/i.test(k); };
-    var yaz = function (kod) { var h = kod.indexOf("<head>"), b; kod = kod.slice(0, h + 6) + "<script>window.PY_MINI=\"" + MOD + "\";<\/script>" + kod.slice(h + 6); b = kod.lastIndexOf("</body>"); if (b > 0) kod = kod.slice(0, b) + "<script>" + BOY + "<\/script>" + kod.slice(b); document.open(); document.write(kod); document.close(); };
+    var yaz = function (kod) { var h = kod.indexOf("<head>"), b; if (MOD) kod = kod.slice(0, h + 6) + "<script>window.PY_MINI=\"" + MOD + "\";<\/script>" + kod.slice(h + 6); b = kod.lastIndexOf("</body>"); if (MOD && b > 0) kod = kod.slice(0, b) + "<script>" + BOY + "<\/script>" + kod.slice(b); document.open(); document.write(kod); document.close(); };
     sirayla(["https://piyasayorum.github.io/pano/index.html?t=" + dk(), "https://cdn.jsdelivr.net/gh/piyasayorum/pano@main/index.html"], uygun, function (k) { try { localStorage.setItem("py_yukleyici_kod", k); } catch (e) {} yaz(k); }, function () { var k = null; try { k = localStorage.getItem("py_yukleyici_kod"); } catch (e) {} if (uygun(k)) yaz(k); });
   }
   /* ---- hazır kopya ---- */
@@ -29,6 +29,13 @@
     var boy = function () { for (var e = kutu, n = 0; e && n < 2; e = e.parentElement, n++) { if (e.style.height !== "auto") e.style.height = "auto"; if (e.style.minHeight !== "0px") e.style.minHeight = "0px"; } };
     var tema = function () { var a = false; try { a = localStorage.getItem("py_tema") === "acik"; } catch (e) {} if ((kutu.getAttribute("data-tema") === "acik") !== a) kutu.setAttribute("data-tema", a ? "acik" : "koyu"); };
     boy(); tema(); P.setInterval(function () { boy(); tema(); }, 1000);
+    if (DOSYA) { /* v3: kendi küçük dosyası olan kutu. Canlı sürüm yalnızca ziyaretçi bir düğmeye, arama kutusuna ya da grafiğe dokununca açılır (takvim: birkaç saniye sonra kendiliğinden, yeni açıklanan veri için) */
+      var acildi = false, tikla = null, ac = function () { if (acildi) return; acildi = true; panoAc(); var n = 0, z = P.setInterval(function () { var ok = false; try { ok = !!f.contentDocument.querySelector((MOD ? "#miniKart " : "") + v.canli) && !/kleniyor…/.test((f.contentDocument.querySelector("#miniKart") || f.contentDocument.body).innerText.slice(0, 200)); } catch (e) {} if (ok) { P.clearInterval(z); f.style.height = Math.ceil(kutu.getBoundingClientRect().height) + "px"; S.innerHTML = "<slot></slot>"; if (tikla) try { var q = [].filter.call(f.contentDocument.querySelectorAll("[onclick]"), function (e) { return e.getAttribute("onclick") === tikla; })[0]; if (q) q.click(); } catch (e) {} } else if (++n > 100) P.clearInterval(z); }, 300); };
+      S.addEventListener("click", function (e) { var t = e.target.closest ? e.target.closest("[data-ol],button,select,svg") : null; if (!t || (e.target.closest("a[href]") && !t.hasAttribute("data-ol"))) return; tikla = t.getAttribute("data-ol") || tikla; t.style.opacity = ".6"; ac(); });
+      S.addEventListener("focusin", function (e) { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) ac(); });
+      if (MOD === "takvim") P.setTimeout(ac, 5000);
+      return;
+    }
     if (v.canli) { /* etkileşimli bölüm: kopya hemen görünür, canlı sürüm arkada açılır ve hazır olunca sessizce yerine geçer */
       var sec = v.canli, sayac = 0, W = P;
       W.setTimeout(function () { panoAc(); var iv = W.setInterval(function () { var ok = false; try { ok = !!f.contentDocument.querySelector("#miniKart " + sec); } catch (e) {} if (ok) { W.clearInterval(iv); f.style.height = Math.ceil(kutu.getBoundingClientRect().height) + "px"; S.innerHTML = "<slot></slot>"; } else if (++sayac > 150) W.clearInterval(iv); }, 400); }, 1200);
@@ -42,8 +49,9 @@
     }
   }
   if (!P) return tam();
-  sirayla(["https://piyasayorum.github.io/pano/hazir/ana.json?t=" + dk(), "https://raw.githubusercontent.com/piyasayorum/pano/main/hazir/ana.json?t=" + dk()],
-    function (t) { try { var o = JSON.parse(t); return !!o[MOD] && Date.now() - Date.parse(o.t) < SINIR; } catch (e) { return false; } },
-    function (t) { koy(JSON.parse(t)); }, tam);
+  var YOL = DOSYA ? "hazir/k/" + DOSYA + ".json" : "hazir/ana.json";
+  sirayla(["https://piyasayorum.github.io/pano/" + YOL + "?t=" + dk(), "https://raw.githubusercontent.com/piyasayorum/pano/main/" + YOL + "?t=" + dk()],
+    function (t) { try { var o = JSON.parse(t); return !!(DOSYA ? o.html : o[MOD]) && Date.now() - Date.parse(o.t) < SINIR; } catch (e) { return false; } },
+    function (t) { var o = JSON.parse(t); if (DOSYA) { var y = {}; y[MOD] = o; o = y; } koy(o); }, tam);
   setTimeout(tam, 9000);
 })();
