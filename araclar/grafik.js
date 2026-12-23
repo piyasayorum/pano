@@ -35,7 +35,7 @@
   function getir(q) { return fetch("https://docs.google.com/spreadsheets/d/" + SHEET + "/gviz/tq?tqx=out:csv&headers=0&" + q + "&_=" + Date.now()).then(function (r) { return r.text(); }); }
   el.innerHTML = '<div class="g"><h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> ' + C.ad + ': son 1 ay</h3><div class="alt">Yükleniyor…</div></div>';
 
-  Promise.all([getir("sheet=" + (C.egri ? "Egri" : C.hisse ? "Hisseler" : "Fiyatlar")), getir("gid=0"), fetch("https://piyasayorum.github.io/pano/araclar/olaylar.json?_=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).catch(function () { return {}; })])
+  Promise.all([getir("sheet=" + (C.egri ? "Egri" : C.hisse ? "Hisseler" : "Fiyatlar")), getir("gid=0"), fetch("https://piyasayorum.github.io/pano/araclar/olaylar.json?_=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).catch(function () { return {}; }), fetch("https://piyasayorum.github.io/pano/hazir/k/rakam.json?_=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).catch(function () { return {}; })])
     .then(function (R) {
       // fon kapanışları (en yeniden eskiye gelir)
       var F, oran = 1, rows = csv(R[0]);
@@ -48,6 +48,8 @@
       var bgn = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10); /* bugünün yarım verisi kapanış sayılmaz (Türkiye saati) */
       F = F.filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.c && x.d < bgn; });
       F.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+      if (V === "dxy") for (var z0 = 1; z0 < F.length; z0++) { var o0 = F[z0].c / F[z0 - 1].c; if (o0 < .988) for (var z1 = 0; z1 < z0; z1++) F[z1].c *= o0; } /* UUP fonunun temettüsü sahte düşüş sayılmasın (panodaki kuralın aynısı) */
+      var KAR = (R[3] && R[3].kar && R[3].kar[V]) || {};
       var H = csv(R[1]), hafta = null;
       if (C.fon) {
         // endeks çevirisi: haftalık tablodaki en son "Başlangıç" ÷ o haftadan önceki son fon kapanışı
@@ -115,7 +117,7 @@
           var acG = w.g.filter(function (x) { return !x.kapali; }), son = acG.length ? acG[acG.length - 1] : w.g[w.g.length - 1], gercek = P.filter(function (p) { return p.d <= son.d && p.d >= w.k; }), gs = gercek.length ? gercek[gercek.length - 1] : null;
           var bitti = gs && (gs.d >= son.d || P[n0 - 1].d > w.g[w.g.length - 1].d);
           /* 23 Aralık: başarı oranı her varlığın grafiğinde standarttır; hesap panodaki "Tahmin Başarısı" ile aynıdır (yayınlanmış puanlama) */
-          var bo = null, yonD = null; if (bitti) { var bk = son.v / w.bas - 1, gk = gs.v / w.bas - 1; bo = Math.max(0, Math.min(100, Math.floor(100 - Math.abs(gk - bk) * 100 / (OYN[V] || 1) * 10))); yonD = (gk >= 0) === (bk >= 0); BO.push(bo); }
+          var bo = null, yonD = null; if (bitti) { var bk = son.v / w.bas - 1, gk = gs.v / w.bas - 1; bo = Math.max(0, Math.min(100, Math.floor(100 - Math.abs(gk - bk) * 100 / (OYN[V] || 1) * 10))); yonD = (gk >= 0) === (bk >= 0); } var kr0 = KAR[w.k]; if (kr0) { bitti = true; bo = kr0[0]; yonD = !!kr0[1]; gs = { d: son.d, v: kr0[3] }; } if (bitti) BO.push(bo);
           tSat.push('<li class="bo-l"><div><b style="color:#f59e0b">' + gun(w.k) + ' haftası</b> Cuma hedefimiz ' + tr(son.v) + (bitti ? ' · gerçekleşen ' + tr(gs.v) + ' (' + (gs.v >= son.v ? "+" : "−") + trY(Math.abs(gs.v - son.v)) + ' puan)' : gs ? ' · şu an ' + tr(gs.v) : ' · hafta henüz başlamadı') + '</div>' +
             (bitti ? '<strong class="bo-y ' + (bo >= 70 ? "iyi" : bo >= 50 ? "orta" : "kotu") + '">BAŞARI ORANIMIZ: %' + bo + ' <em>' + (yonD ? "YÖN DOĞRU" : "YÖN YANLIŞ") + '</em></strong>' : '<strong class="bo-y bek">BAŞARI ORANIMIZ: <em>CUMA KAPANIŞINDA BELLİ OLACAK</em></strong>') + '</li>');
         });

@@ -135,6 +135,11 @@ async def main():
           if asil < 40 or abs(boy - asil) > max(120, asil * 0.2): raise ValueError(f"boy uyusmuyor {asil} / {boy}")
           if mod == "kart": rakam[ad[5:]] = await sf.evaluate(RAKAM)
           if mod == "takvim": rakam.update(await sf.evaluate("() => vtRakam()"))
+          if mod == "takvim":
+            try: # 23 Aralık: biten haftaların başarı oranı (grafiklerdeki "BAŞARI ORANIMIZ" buradan okunur; hesap panonun kendisidir)
+              kar = await sf.evaluate("""async () => { const o = {}, b = new Date(Date.now() + 3 * 36e5), g = (b.getUTCDay() + 6) % 7; b.setUTCDate(b.getUTCDate() - g); for (let n = 0; n < 7; n++) { const k = new Date(b.getTime() - n * 7 * 864e5).toISOString().slice(0, 10); if (!sheetWeeks[k] || weekStatus(k) !== "past") continue; try { await ensureMarket(k); } catch (e) {} ASSET_DEFS.forEach(a => { const r = karneSatir(a, k); if (r.bas === null || !r.kap || !r.hedef) return; (o[a.id] = o[a.id] || {})[k] = [r.bas, r.ok ? 1 : 0, +r.hedef.toFixed(4), +r.kap.toFixed(4)]; }); } return o; }""")
+              if kar: rakam["kar"] = kar
+            except Exception as e: print("karne okunamadi", str(e)[:200])
           json.dump({"t": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "html": html, "css": css, "canli": canli}, open(os.path.join(KD, ad + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
           print("ayri", ad, asil, boy, len(html) + len(css))
         except Exception as e: print("AYRI ALINAMADI", ad, str(e)[:160].replace("\n", " "))
