@@ -24,7 +24,7 @@
     v.css = v.css.replace(/[^{}]*:not\(:has\(#miniKart\)\)[^{}]*\{[^}]*\}/g, ""); /* 23 Aralık: bozuk kural eski kopyadan ayıklanır */
     try { S = kutu.shadowRoot || kutu.attachShadow({ mode: "open" }); } catch (e) { return tam(); }
     bitti = true;
-    S.innerHTML = "<style>" + v.css + "</style><div id=\"miniKart\">" + v.html + "</div>";
+    S.innerHTML = "<style>" + v.css + ":host{overflow-x:clip}.kasa-lay{display:none!important}</style><div id=\"miniKart\">" + v.html + "</div>";
     kutu.setAttribute("data-py-hazir", MOD);
     var boy = function () { for (var e = kutu, n = 0; e && n < 2; e = e.parentElement, n++) { if (e.style.height !== "auto") e.style.height = "auto"; if (e.style.minHeight !== "0px") e.style.minHeight = "0px"; } };
     var tema = function () { var a = false; try { a = localStorage.getItem("py_tema") === "acik"; } catch (e) {} if ((kutu.getAttribute("data-tema") === "acik") !== a) kutu.setAttribute("data-tema", a ? "acik" : "koyu"); };

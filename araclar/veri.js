@@ -36,4 +36,4 @@
 
 
 /* 23 Aralık: yan menü, Cep dışında bütün sayfalarda. Eski üst menüye dönmek için bu bölümü ve Hostinger customMeta içindeki "py-menu" bölümünü silin. */
-(function () { if (/^\/cep\/?$/.test(location.pathname) || window.top !== window) return; var s = document.createElement("script"); s.src = "https://piyasayorum.github.io/pano/araclar/menu.js?t=" + Math.floor(Date.now() / 300000); document.head.appendChild(s); })();
+(function () { if (window.top !== window) return; var s = document.createElement("script"); s.src = "https://piyasayorum.github.io/pano/araclar/menu.js?t=" + Math.floor(Date.now() / 300000); document.head.appendChild(s); })();
