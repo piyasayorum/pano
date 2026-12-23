@@ -21,6 +21,7 @@
   function koy(o) {
     var v = o[MOD], kutu = f.parentElement, S;
     if (!v || !v.html || !kutu || bitti) return tam();
+    v.css = v.css.replace(/[^{}]*:not\(:has\(#miniKart\)\)[^{}]*\{[^}]*\}/g, ""); /* 23 Aralık: bozuk kural eski kopyadan ayıklanır */
     try { S = kutu.shadowRoot || kutu.attachShadow({ mode: "open" }); } catch (e) { return tam(); }
     bitti = true;
     S.innerHTML = "<style>" + v.css + "</style><div id=\"miniKart\">" + v.html + "</div>";
@@ -41,7 +42,7 @@
     }
   }
   if (!P) return tam();
-  sirayla(["https://raw.githubusercontent.com/piyasayorum/pano/main/hazir/ana.json?t=" + dk(), "https://piyasayorum.github.io/pano/hazir/ana.json?t=" + dk()],
+  sirayla(["https://piyasayorum.github.io/pano/hazir/ana.json?t=" + dk(), "https://raw.githubusercontent.com/piyasayorum/pano/main/hazir/ana.json?t=" + dk()],
     function (t) { try { var o = JSON.parse(t); return !!o[MOD] && Date.now() - Date.parse(o.t) < SINIR; } catch (e) { return false; } },
     function (t) { koy(JSON.parse(t)); }, tam);
   setTimeout(tam, 9000);
