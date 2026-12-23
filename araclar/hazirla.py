@@ -15,7 +15,7 @@ HAZIR = {
 # B plani: canli veri gelmezse kutularda gosterilecek son calisan hal -> hazir/yedek.json (bir kutu hazirlanamazsa eskisi korunur)
 YEDEK = {
   "nabiz": "!!document.querySelector('#miniKart .pn-kisa .hp-skor') && document.querySelector('#miniKart').innerText.length > 1500",
-  "takvim": "!!document.querySelector('#miniKart .vt-bizim')",
+  "takvim": "!!document.querySelector('#miniKart .vt-bizim') && !!document.querySelector('#miniKart .vt-yon')",
   "hisse": "document.querySelectorAll('#miniKart .hr[data-ara]').length >= 10",
 }
 # Ayri dosyalar: her kutunun kendi kucuk kopyasi -> hazir/k/<ad>.json. (ad, MOD, sayfa adresi, hazir kosulu, canlida beklenen oge)
@@ -131,6 +131,7 @@ async def main():
           await dn.close()
           if asil < 40 or abs(boy - asil) > max(120, asil * 0.2): raise ValueError(f"boy uyusmuyor {asil} / {boy}")
           if mod == "kart": rakam[ad[5:]] = await sf.evaluate(RAKAM)
+          if mod == "takvim": rakam.update(await sf.evaluate("() => vtRakam()"))
           json.dump({"t": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "html": html, "css": css, "canli": canli}, open(os.path.join(KD, ad + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
           print("ayri", ad, asil, boy, len(html) + len(css))
         except Exception as e: print("AYRI ALINAMADI", ad, str(e)[:160].replace("\n", " "))
