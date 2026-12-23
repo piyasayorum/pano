@@ -60,6 +60,12 @@ async def main():
       if mod == "portfoy": html = re.sub(r' on\w+="[^"]*"', "", html) # tiklamalar canli surum yerine gecince calisir
       sonuc[mod] = {"html": temiz(html), "css": stil["css"]}
       if mod == "portfoy": sonuc[mod]["canli"] = ".pf-svg" # canli surumde bu gorununce kopya yerini ona birakir
+      # emniyet: kopya, asliyla ayni boyda gorunmuyorsa (stil bozulduysa) yayina cikmaz; eski saglam kopya kalir
+      asil = await sf.evaluate("() => Math.round(document.getElementById('miniKart').getBoundingClientRect().height)")
+      dn = await ctx.new_page(); await dn.set_content("<body style='margin:0'><div id='k'></div></body>")
+      boy = await dn.evaluate("""([h, c]) => { const k = document.getElementById('k'), S = k.attachShadow({ mode: 'open' }); S.innerHTML = '<style>' + c + '</style><div id="miniKart">' + h + '</div>'; return Math.round(k.getBoundingClientRect().height); }""", [sonuc[mod]["html"], sonuc[mod]["css"]])
+      await dn.close(); print("boy", mod, asil, boy)
+      if asil < 40 or abs(boy - asil) > max(120, asil * 0.2): sys.exit(f"{mod}: kopyanin boyu asliyla uyusmuyor ({asil} / {boy}), yazilmadi")
       if kopya: sonuc[mod]["pf"] = {k: temiz(v) for k, v in kopya.items()}
       await sf.close()
     yol = os.path.join(KOK, "hazir", "yedek.json")
