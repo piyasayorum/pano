@@ -206,7 +206,18 @@ def metal():
     json.dump({"ilk": "2023-12", "gold": [a[0] for a in A], "silver": [a[1] for a in A], "gram": [a[2] for a in A]}, open(os.path.join(KD, "metal.json"), "w"), separators=(",", ":")); print("metal", len(A), A[-1])
   except Exception as e: print("metal okunamadi:", e)
 
+def ndxay():
+  """24 Aralık: Nasdaq 100 ay sonu değerleri. rakam.json'daki son kapanış, ait olduğu aya yazılır; ayın son yazılanı ay sonudur. reel-grafik.js okur."""
+  KD = os.path.join(KOK, "hazir", "k"); yol = os.path.join(KD, "ndxay.json")
+  try:
+    r = json.load(open(os.path.join(KD, "rakam.json"), encoding="utf-8"))["ndx"]; v = round(float(re.sub(r"[^\d,]", "", r["son"]).replace(",", ".")))
+    AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]; m = next(i + 1 for i, a in enumerate(AY) if a in r["gun"]); s = datetime.date.today(); y = s.year - (1 if m > s.month else 0)
+    if not 5000 < v < 200000: raise ValueError(v)
+    N = json.load(open(yol)) if os.path.exists(yol) else {}; N["%d-%02d" % (y, m)] = v; json.dump(N, open(yol, "w"), separators=(",", ":")); print("ndxay", N)
+  except Exception as e: print("NDXAY YAZILAMADI", str(e)[:200])
+
 kredi()
 metal()
+ndxay()
 resmi()
 # v3
