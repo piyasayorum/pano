@@ -17,7 +17,7 @@ HAZIR = {
 # B plani: canli veri gelmezse kutularda gosterilecek son calisan hal -> hazir/yedek.json (bir kutu hazirlanamazsa eskisi korunur)
 YEDEK = {
   "nabiz": "!!document.querySelector('#miniKart .pn-kisa .hp-skor') && document.querySelector('#miniKart').innerText.length > 1500",
-  "takvim": "!!document.querySelector('#miniKart .vt-bizim') && !!document.querySelector('#miniKart .vt-yon')",
+  "takvim": "!!document.querySelector('#miniKart .yt-k') && !!document.querySelector('#miniKart .vt-bizim') && !!document.querySelector('#miniKart .vt-yon')",
   "hisse": "document.querySelectorAll('#miniKart .hr[data-ara]').length >= 10",
 }
 # Ayri dosyalar: her kutunun kendi kucuk kopyasi -> hazir/k/<ad>.json. (ad, MOD, sayfa adresi, hazir kosulu, canlida beklenen oge)

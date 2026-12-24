@@ -196,6 +196,17 @@
     if (!o) return '<a class="us" href="/profilim" target="_top"><b>👋 Hoş geldiniz</b><span>Rumuzunuzu seçin; puanınız ve başarı oranınız burada görünsün.</span><u>Rumuz seç →</u></a>';
     return '<a class="us" href="/profilim" target="_top"><b>' + BL(o.w) + " " + e(o.r) + "</b><span>" + (o.w ? "<b>" + e(o.w) + "</b> · " : "") + (+o.s ? "<b>" + o.s + ".</b> sıradasınız · " : "") + "<b>" + (+o.p || 0).toLocaleString("tr-TR") + "</b> puan · <b>%" + (+o.b || 0) + "</b> başarı · <b>" + (+o.n || 0) + "</b> tahmin</span><u>" + (o.n ? "Profilim →" : "İlk tahminini yap →") + "</u></a>";
   }
+  /* 6 aylık yol takvimi: Ekonomi takvimi sayfasıyla aynı dosya (yol-takvim.js) */
+  var YL = null, KOKP = "https://piyasayorum.github.io/pano/araclar/";
+  function yolCiz() {
+    var k = q("#smYol"); if (!k) return;
+    if (YL) { try { k.innerHTML = window.PYYol(YL); } catch (x) {} return; }
+    if (yolCiz.b) return; yolCiz.b = 1; var dk = Math.floor(Date.now() / 6e5), ay = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    Promise.all([new Promise(function (t, r) { var c = D.createElement("script"); c.src = KOKP + "yol-takvim.js?v=1"; c.onload = t; c.onerror = r; D.head.appendChild(c); }), fetch(KOKP + "veri-uzun.json?t=" + dk).then(function (r) { return r.json(); }), fetch(TB.replace("headers=0&sheet=", "gid=1712305524")).then(function (r) { return r.text(); }).catch(function () { return ""; })]).then(function (R) {
+      var N = []; R[2].split("\n").forEach(function (l) { var c = l.replace(/^"|"\s*$/g, "").split('","'), m = String(c[0]).match(/^(\S+) (20\d\d)$/), a = m ? ay.indexOf(m[1]) : -1, v = parseFloat(String(c[1]).replace(/\./g, "").replace(",", ".")); if (a >= 0 && v > 5000) N.push([m[2] + "-" + ("0" + (a + 1)).slice(-2), v]); });
+      YL = { v: R[1], ndx: N, son: RAK.ndx && RAK.ndx.son ? parseFloat(String(RAK.ndx.son).replace(/\./g, "").replace(",", ".")) : 0, bugun: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date()) }; yolCiz();
+    }).catch(function () { yolCiz.b = 0; });
+  }
   function ciz() {
     var A = {}; veri.Ayar.forEach(function (r) { A[r[0]] = r[1]; }); var S = function (t) { return veri[t].filter(function (r) { return r[0] === sek; }); }, ih = String(A["ihtimal_" + sek] || "").split("|");
     var h = uyeSerit() + '<div id="smG"></div><div class="sk" role="tablist">' + Object.keys(AD).map(function (k) { return '<button type="button" role="tab" data-s="' + k + '" aria-selected="' + (k === sek) + '">' + AD[k] + "</button>"; }).join("") + "</div>";
@@ -206,10 +217,10 @@
       S("Gostergeler").map(function (r) { return "<tr><td class='gn'><b>" + e(r[1]) + "</b><small>" + e(r[6]) + "<span class='tl'> · Şimdi: " + e(simdi(r[1], r[2])) + "</span></small></td><td class='ms'>" + e(simdi(r[1], r[2])) + "</td><td data-b='Kötü yol'>" + e(r[3]) + "</td><td data-b='Ana yol'>" + e(r[4]) + "</td><td data-b='İyi yol'>" + e(r[5]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     h += "<h2>Gelecek veriler ve tahminimiz</h2><p class='al'>Saatler Türkiye saatidir. Altın renkli değer bizim tahminimizdir. Sonuçlar açıklandıkça kendiliğinden eklenir.</p><div class='tb'><table class='mb'><thead><tr><th>Ne zaman</th><th>Veri</th><th>Önceki</th><th>Piyasa</th><th>Bizim</th><th class='kf'>Kötü gelirse</th><th class='if'>İyi gelirse</th></tr></thead><tbody>" +
       S("Veriler").map(satir).map(function (r) { return "<tr><td class='gn'><b>" + e(r[1]) + "</b><small>" + e(r[2]) + "</small></td><td class='gn'><b style='white-space:normal'>" + e(r[3]) + "</b>" + (r[9] ? "<small style='color:var(--y)'>Açıklanan: <b>" + e(r[9]) + "</b></small>" : "") + "</td><td data-b='Önceki'>" + (e(r[4]) || "—") + "</td><td data-b='Piyasa'>" + (e(r[5]) || "—") + "</td><td class='bz' data-b='Bizim'>" + (e(r[6]) || "—") + "</td><td class='gn'><small>" + (r[7] ? "<span class='kf tl'>Kötü: </span>" + e(r[7]) : "") + "</small></td><td class='gn'><small>" + (r[8] ? "<span class='if tl'>İyi: </span>" + e(r[8]) : "") + "</small></td></tr>"; }).join("") + "</tbody></table></div>";
-    h += "<h2>Hesabı bozabilecek olaylar</h2><p class='al'>Yüzde, olayın gerçekleşme ihtimali için kendi tahminimizdir. Altında, gerçekleşirse ilk günlerde beklediğimiz fiyat etkisi yazar.</p>" +
+    h += "<div id='smYol'></div>"; h += "<h2>Hesabı bozabilecek olaylar</h2><p class='al'>Yüzde, olayın gerçekleşme ihtimali için kendi tahminimizdir. Altında, gerçekleşirse ilk günlerde beklediğimiz fiyat etkisi yazar.</p>" +
       S("Olaylar").map(function (r) { return "<div class='ol'><div class='oi'>%" + e(r[3]) + "</div><div><h3>" + e(r[2]) + "</h3><small>" + e(r[1]) + "</small><p style='margin:6px 0 0;font-size:15px'>" + e(r[4]) + "</p><div class='oe'>" + ["Nasdaq", "S&P 500", "Altın", "Bitcoin"].map(function (a, i) { return "<span>" + e(a) + " <b>" + e(r[5 + i]) + "</b></span>"; }).join("") + "</div></div></div>"; }).join("");
     h += "<div class='alt'><span>Güncelleme: " + e(A.guncelleme) + ". Bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. Tahminler yanılabilir.</span><button class='ln' id='smC' type='button'>Çıkış yap</button><button class='ln' id='smS' type='button'>Üyeliğimi sil</button></div>";
-    kok.innerHTML = h; simCiz();
+    kok.innerHTML = h; simCiz(); yolCiz();
     [].forEach.call(kok.querySelectorAll(".sk button"), function (b) { b.onclick = function () { sek = b.getAttribute("data-s"); ciz(); q(".sk [aria-selected=true]").focus({ preventScroll: true }); }; });
     q("#smC").onclick = function () { sor({ is: "cikis", jeton: jeton() }); jeton(""); veri = null; kayit(); };
     q("#smS").onclick = function () { var b = this; if (b.getAttribute("data-e") !== "1") { b.setAttribute("data-e", "1"); b.textContent = "Emin misiniz? Silmek için yeniden basın"; return; } b.disabled = true; sor({ is: "sil", jeton: jeton() }).then(function (r) { if (r.ok) { jeton(""); hatirla(""); veri = null; ep = ""; kapi = "uye"; kayit(); } else { b.disabled = false; b.textContent = "Silinemedi, yeniden deneyin"; } }); };
