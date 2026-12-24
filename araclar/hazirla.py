@@ -49,7 +49,29 @@ TOPLA = r"""() => { // kullanilan stil kurallarini ayiklar, golge kutuya (shadow
   for (const s of document.styleSheets) { try { for (const r of s.cssRules) if (r.type === 7 && anim.has(r.name)) css += r.cssText; } catch (e) {} }
   const b = getComputedStyle(document.body); return { css: `:host{display:block!important;color-scheme:dark;font-family:${b.fontFamily};line-height:${b.lineHeight};color:${b.color};text-align:left}` + css };
 }"""
+def nabiz_hafta():
+  """24 Aralik: nabiz grafiginin 5 gunluk hali. Google sekmeleri 15 dakikalik mumlarin yalniz son gunlerini tutar; burada biriktirilir -> hazir/k/nabizhafta.json (son 11 gun)"""
+  import csv, io, urllib.request
+  yol = os.path.join(KOK, "hazir", "k", "nabizhafta.json")
+  try: o = json.load(open(yol, encoding="utf-8"))
+  except Exception: o = {}
+  def oku(ad): return list(csv.reader(io.StringIO(urllib.request.urlopen("https://docs.google.com/spreadsheets/d/1NNWuWoloRnfT0Cb15yoi-6WQwolKv03jHlMxRFu1UnY/gviz/tq?tqx=out:csv&headers=0&sheet=" + ad, timeout=30).read().decode("utf-8"))))
+  def say(x):
+    try: return float(str(x).strip().replace(",", "."))
+    except ValueError: return None
+  G = {r[0]: r for r in o.get("g", [])}; N = {r[0]: r for r in o.get("n", [])}; V = dict(o.get("vix", {}))
+  for r in oku("Gece"):
+    if re.match(r"^\d{4}-\d\d-\d\d \d\d:\d\d$", r[0]) and len(r) >= 11: G[r[0]] = [r[0]] + [say(x) for x in r[1:11]]
+  for r in oku("NabizGun"):
+    if re.match(r"^\d{4}-\d\d-\d\d \d\d:\d\d", r[0]) and all((say(x) or 0) > 0 for x in r[1:5]): N[r[0]] = [r[0]] + [say(x) for x in r[1:5]]
+  for r in oku("Nabiz"):
+    if r[0] == "VIX" and (say(r[3]) or 0) > 5: V[r[2][:10]] = say(r[3])
+  sinir = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=11)).strftime("%Y-%m-%d")
+  o = {"g": [G[k] for k in sorted(G) if k >= sinir], "n": [N[k] for k in sorted(N) if k >= sinir], "vix": {k: V[k] for k in sorted(V) if k >= sinir}}
+  json.dump(o, open(yol, "w", encoding="utf-8"), separators=(",", ":")); print("nabizhafta", len(o["g"]), len(o["n"]), o["vix"])
 async def main():
+  try: nabiz_hafta()
+  except Exception as e: print('NABIZHAFTA ALINAMADI', str(e)[:150])
   sonuc = {}
   async with async_playwright() as p:
     ayar = {"args": ["--no-sandbox"]}
