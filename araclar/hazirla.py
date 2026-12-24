@@ -189,6 +189,7 @@ asyncio.run(main())
 
 def metal():
   """24 Aralık: altın, gümüş ve gram altının aylık ortalamaları (Dünya Bankası Pink Sheet, CC BY 4.0; dolar/TL Avrupa Merkez Bankası). reel-grafik.js okur. Olmazsa eski dosya kalır."""
+  KD = os.path.join(KOK, "hazir", "k")
   try:
     import urllib.request, csv, io
     def al(u): return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=40).read().decode()
