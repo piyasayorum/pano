@@ -95,7 +95,18 @@
     return "Tahminimizden <b>%" + sy(x, 0) + "</b> " + (x > 0 ? "daha iyi" : "daha kötü") + "; enflasyon ve bilanço haftalarında <b>%" + sy(x * ONEM, x % 10 ? 1 : 0) + "</b>. " + AY[t.getUTCMonth()] + " " + t.getUTCFullYear() + " sonu: " + sy(p[1], 0) + k + " yerine <b>" + sy(v, 0) + k + "</b>.";
   }
   /* tıklama ve çubuk: pano ile Simülasyon'da belge dinlenir; hazır kopyada hazir.js çağırır */
+  /* ekonomi takvimi (pano): ada tıklayınca bilgi kartı açık kalır; [data-vs] düğmesi o verinin bölümünü açar */
+  window.PYVeriOlay = function (ev) {
+    var t = ev.target, v2 = t && t.closest && t.closest(".vt2"), kok = v2 || (t && t.getRootNode && t.getRootNode()); if (ev.type !== "click" || !kok || !kok.querySelectorAll) return;
+    var g = v2 && t.closest("[data-vs]"), ad = v2 && t.closest(".vt-ad"), kart = ad && ad.nextElementSibling, acik = kart && kart.style.display === "block";
+    if (!g && t.closest && t.closest(".vt-ip")) return; [].forEach.call(kok.querySelectorAll(".vt-ip"), function (x) { x.style.display = ""; });
+    if (kart && !g) { if (!acik) kart.style.display = "block"; else ad.blur(); return; } if (!g) return;
+    var k = g.getAttribute("data-vs"), sec = v2.querySelector(".vs"); if (!sec || !sec.querySelector('[data-vp="' + k + '"]')) return; window.PYVeriK = k;
+    [].forEach.call(sec.querySelectorAll(".vs-p"), function (p) { p.style.display = p.getAttribute("data-vp") === k ? "" : "none"; }); [].forEach.call(sec.querySelectorAll(".vs-d"), function (b) { var a = b.getAttribute("data-vs") === k; b.setAttribute("aria-pressed", a); b.style.background = a ? AL : ""; b.style.color = a ? "#111827" : ""; });
+    if (!g.classList.contains("vs-d")) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); var p2 = sec.querySelector('[data-vp="' + k + '"]'); p2.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  };
   window.PYYolOlay = function (ev) {
+    window.PYVeriOlay(ev);
     var t = ev.target, k = t && t.closest && t.closest(".yt-k"); if (!k) return;
     var ciz = function () {
       var Y; try { Y = JSON.parse(k.getAttribute("data-yol") || "{}"); } catch (x) { return; } var id = Y[D0.sec] ? D0.sec : Object.keys(Y)[0]; if (!id) return;
