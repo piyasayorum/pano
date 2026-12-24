@@ -9,7 +9,7 @@
     ndx: { col: 0, ad: "Nasdaq 100", fon: "QQQ", dec: 0 }, spx: { col: 7, ad: "S&P 500", fon: "SPY", dec: 0 },
     gold: { col: 1, ad: "Ons Altın", dogru: 1, dec: 0, on: "$" }, silver: { col: 8, ad: "Gümüş", fon: "SLV", dec: 2, on: "$" },
     dxy: { col: 3, ad: "Dolar Endeksi", fon: "UUP", dec: 2 }, oil: { col: 5, ad: "Ham Petrol", fon: "USO", dec: 2, on: "$" },
-    btc: { col: 4, ad: "Bitcoin", dogru: 1, dec: 0, on: "$" }, us10y: { egri: 1, ad: "ABD 10Y Tahvil Getirisi", dec: 2, son: "%" },
+    btc: { col: 4, ad: "Bitcoin", dogru: 1, dec: 0, on: "$" }, us10y: { egri: 1, ad: "ABD 10Y Tahvil Getirisi", tahminAd: "ABD 10Y Tahvil", dec: 2, son: "%" },
     gram: { gram: 1, ad: "Gram Altın", tahminAd: "Ons Altın", dec: 0, son: " ₺" }
   };
   var OYN = { ndx: 1, spx: .8, gold: 1, silver: 1.3, us10y: 1.5, dxy: .5, btc: 2.5, oil: 1.8, gram: 1 }; // panodaki oynaklık katsayıları
@@ -149,6 +149,8 @@
     })
     .catch(function () { el.innerHTML = '<div class="g"><h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> ' + C.ad + '</h3><div class="alt">Grafik şu an yüklenemedi.</div></div>'; });
 })();
+/* 24 Aralık: altın, gram altın ve gümüşte alta Fed faizi–enflasyon farkı kutusu eklenir (reel-grafik.js) */
+(function () { var c = document.currentScript, v = c && (c.getAttribute("data-v") || "").toLowerCase(), g = document.getElementById("gr"); if (!g || !/^(gold|gram|silver)$/.test(v)) return; var d = document.createElement("div"), s = document.createElement("script"); d.id = "gr2"; d.setAttribute("data-v", v); g.parentNode.insertBefore(d, g.nextSibling); s.src = "https://piyasayorum.github.io/pano/araclar/reel-grafik.js?t=" + Math.floor(Date.now() / 6e5); document.body.appendChild(s); })();
 /* v5: Hostinger bölümü grafiğin boyuna göre uzasın (pano ile aynı yöntem; yazılar üst üste binmesin) */
 (function () {
   function sigdir() {

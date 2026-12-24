@@ -96,7 +96,7 @@
       csv("Takvim").then(function (R) { TAK = R.filter(function (r) { return r[1] === "USD"; }).map(function (r) { return { ad: r[0], t: Date.parse(r[2]), bek: r[5] || "", once: r[6] || "", son: r[8] || "" }; }); }).catch(bos),
       ilk ? csv("VeriGecmis").then(function (R) { GEC = R.map(function (r) { return { ad: r[0], t: Date.parse(r[1]), son: r[2] || "", bek: r[3] || "", once: r[4] || "" }; }); }).catch(bos) : 0,
       fetch("https://piyasayorum.github.io/pano/hazir/k/rakam.json?t=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (o) { RAK = o || {}; }).catch(bos),
-      ilk ? fetch("https://piyasayorum.github.io/pano/araclar/veri-uzun.json?t=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (o) { UZ = { cpi: o.cpi, fed: o.fed, ist: o.istihdam }; }).catch(bos) : 0
+      ilk ? fetch("https://piyasayorum.github.io/pano/araclar/veri-uzun.json?t=" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (o) { UZ = { cpi: o.cpi, fed: o.fed, ist: o.istihdam, sen: o.senaryo }; }).catch(bos) : 0
     ]).then(function () { if (!veri) return; var y = JSON.stringify([veri.Veriler.map(satir), Object.keys(RAK).map(function (k) { return RAK[k].son; }), !!UZ]); if (y !== iz) { iz = y; ciz(); sakla(); } }).catch(bos);
   }
   setInterval(function () { if (veri && !D.hidden) tazele(false); }, 180000);
@@ -111,7 +111,7 @@
   function no(s) { s = s.split("-"); return +s[0] * 12 + +s[1] - 1; }
   function ayAd(k) { return AYK[k % 12] + " " + Math.floor(k / 12); }
   function yuz(v, n) { return "%" + v.toFixed(n || (Math.abs(v * 10 - Math.round(v * 10)) > .01 ? 2 : 1)).replace(".", ","); }
-  function simAyar() { var r = veri && veri.Ayar.filter(function (x) { return x[0] === "sim_yol"; })[0]; try { return r ? JSON.parse(r[1]) : null; } catch (x) { return null; } }
+  function simAyar() { var r = veri && veri.Ayar.filter(function (x) { return x[0] === "sim_yol"; })[0]; try { var S = r ? JSON.parse(r[1]) : null; if (S && UZ && UZ.sen) S.olay.forEach(function (x) { var z = UZ.sen[x.k]; if (z) for (var s in z) x[s] = z[s]; }); return S; } catch (x) { return null; } }
   function simVeri(S) {
     var o = {}, bas = no("2026-01"), son = no("2028-12"), G = GEC.concat(TAK), KA = [["cpi", UZ.cpi.ilk, UZ.cpi.v, UZ.cpi.tahmin.v, 1, /^Inflation Rate YoY$/i], ["core", UZ.cpi.ilk, UZ.cpi.o, UZ.cpi.tahmin.v, 2, /^Core Inflation Rate YoY$/i], ["fed", UZ.fed.ilk, UZ.fed.v, UZ.fed.tahmin.v, 1, /^Fed Interest Rate Decision$/i], ["iss", UZ.ist.ilk, UZ.ist.o, UZ.ist.tahmin.v, 2, /^Unemployment Rate$/i]];
     KA.forEach(function (a) { var g = {}, f = {}, k0 = no(a[1]), sg = k0 + a[2].length - 1, fed = a[0] === "fed"; a[2].forEach(function (v, i) { if (v != null) g[k0 + i] = v; });

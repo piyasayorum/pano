@@ -186,6 +186,26 @@ def resmi():
     K = sorted(D); json.dump({"devam": {"ilk": str(K[0]), "son": str(K[-1]), "v": [D[k] for k in K]}}, open(yol, "w"), separators=(",", ":")); print("devam", K[-1], D[K[-1]], len(K))
   except Exception as e: print("DEVAM ALINAMADI", str(e)[:200])
 asyncio.run(main())
+
+def metal():
+  """24 Aralık: altın, gümüş ve gram altının aylık ortalamaları (Dünya Bankası Pink Sheet, CC BY 4.0; dolar/TL Avrupa Merkez Bankası). reel-grafik.js okur. Olmazsa eski dosya kalır."""
+  try:
+    import urllib.request, csv, io
+    def al(u): return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=40).read().decode()
+    def oku(u): return {r[0][:7]: float(r[-1]) for r in list(csv.reader(io.StringIO(al(u))))[1:] if r and r[0][:4] >= "2023"}
+    G = oku("https://raw.githubusercontent.com/datasets/gold-prices/main/data/monthly.csv"); S = oku("https://raw.githubusercontent.com/datasets/silver-prices/main/data/monthly.csv")
+    K = {}
+    for r in csv.DictReader(io.StringIO(al("https://data-api.ecb.europa.eu/service/data/EXR/M.TRY+USD.EUR.SP00.A?startPeriod=2023-12&format=csvdata&detail=dataonly"))): K[(r["CURRENCY"], r["TIME_PERIOD"])] = float(r["OBS_VALUE"])
+    A = []; y, m = 2023, 12
+    while True:
+      k = "%d-%02d" % (y, m)
+      if not (k in G and k in S and ("TRY", k) in K and ("USD", k) in K): break
+      A.append((G[k], S[k], round(G[k] * K[("TRY", k)] / K[("USD", k)] / 31.1035))); y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    if len(A) < 36 or not all(500 < a[0] < 20000 and 5 < a[1] < 500 for a in A): raise ValueError("metal verisi eksik")
+    json.dump({"ilk": "2023-12", "gold": [a[0] for a in A], "silver": [a[1] for a in A], "gram": [a[2] for a in A]}, open(os.path.join(KD, "metal.json"), "w"), separators=(",", ":")); print("metal", len(A), A[-1])
+  except Exception as e: print("metal okunamadi:", e)
+
 kredi()
+metal()
 resmi()
 # v3
