@@ -193,7 +193,7 @@
   function uyeSerit() {
     var o = null; try { o = JSON.parse(localStorage.getItem("py_uye_kart") || "null"); if (!o || !o.r) { var t = JSON.parse(localStorage.getItem("py_profil") || "{}").rumuz || JSON.parse(localStorage.getItem("py_tf") || "{}").r; o = t ? { r: t } : null; } } catch (x) { o = null; }
     if (!o) return '<a class="us" href="/profilim" target="_top"><b>👋 Hoş geldiniz</b><span>Rumuzunuzu seçin; puanınız ve başarı oranınız burada görünsün.</span><u>Rumuz seç →</u></a>';
-    return '<a class="us" href="/profilim" target="_top"><b>' + e(o.a || "🦅") + " " + e(o.r) + "</b><span>" + (+o.s ? "<b>" + o.s + ".</b> sıradasınız · " : "") + "<b>" + (+o.p || 0).toLocaleString("tr-TR") + "</b> puan · <b>%" + (+o.b || 0) + "</b> başarı · <b>" + (+o.n || 0) + "</b> tahmin</span><u>" + (o.n ? "Profilim →" : "İlk tahminini yap →") + "</u></a>";
+    return '<a class="us" href="/profilim" target="_top"><b>' + e(o.a || "🦅") + " " + e(o.r) + "</b><span>" + (o.w ? "🐋 <b>" + e(o.w) + "</b> · " : "") + (+o.s ? "<b>" + o.s + ".</b> sıradasınız · " : "") + "<b>" + (+o.p || 0).toLocaleString("tr-TR") + "</b> puan · <b>%" + (+o.b || 0) + "</b> başarı · <b>" + (+o.n || 0) + "</b> tahmin</span><u>" + (o.n ? "Profilim →" : "İlk tahminini yap →") + "</u></a>";
   }
   function ciz() {
     var A = {}; veri.Ayar.forEach(function (r) { A[r[0]] = r[1]; }); var S = function (t) { return veri[t].filter(function (r) { return r[0] === sek; }); }, ih = String(A["ihtimal_" + sek] || "").split("|");
