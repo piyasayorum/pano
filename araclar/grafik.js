@@ -19,7 +19,7 @@
   var el = document.getElementById("gr") || (function () { var d = document.createElement("div"); d.id = "gr"; sc.parentNode.insertBefore(d, sc); return d; })();
   try { var cs = document.createElement("meta"); cs.name = "color-scheme"; cs.content = "dark"; document.head.appendChild(cs); var tm = function (t) { document.documentElement.classList.toggle("acik", t === "acik"); cs.content = t === "acik" ? "light" : "dark"; }; tm(localStorage.getItem("py_tema")); window.addEventListener("message", function (e) { if (e.data && e.data.pyTema) tm(e.data.pyTema); }); } catch (e) {}
   var css = document.createElement("style");
-  css.textContent = 'html,body{margin:0;background:transparent;font-family:"Karla",system-ui,-apple-system,"Segoe UI",sans-serif;color:#e2e8f0}' +
+  css.textContent = '.mpn:focus{outline:none}.mpn:focus-visible rect{stroke-width:3}.mpd{margin:8px 0;padding:8px 13px;border:1px solid rgba(232,121,249,.55);border-radius:12px;font-size:14px;line-height:1.5}.mpd summary{cursor:pointer;font-weight:700}.mpd small{font-weight:400;opacity:.8;margin-left:6px}.mpd p{margin:6px 0 2px}' + 'html,body{margin:0;background:transparent;font-family:"Karla",system-ui,-apple-system,"Segoe UI",sans-serif;color:#e2e8f0}' +
     '.g{background:#111827;border:1px solid #263042;border-radius:16px;padding:14px 14px 10px}.g h3{margin:0;font-size:17px;color:#c5a059}.g .alt{font-size:12px;color:#94a3b8;margin:2px 0 8px}' +
     '.g svg{width:100%;height:auto;display:block}.ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:12.5px;color:#cbd5e1}.ol b{color:#fde68a;margin-right:4px}' +
     '.ozet{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#cbd5e1;margin-top:6px}.ozet b{color:#f8fafc}.not{font-size:11px;color:#64748b;margin-top:6px}' +
@@ -75,7 +75,7 @@
         if (g.length && bd >= P[0].d) T.push({ k: hk, bas: bas, bd: bd, g: g });
       });
       var O = (R[2] && R[2][V]) || [];
-      var acik = false, AL = [];
+      var acik = false, AL = [], MP = null, mpAc = false; // MP: max pain (tablodaki "MaxPain" sekmesi; haftada iki kez basından)
       try { acik = localStorage.getItem("py_gr_tahmin") === "1"; } catch (e) {}
       function ciz() {
         // x ekseni: geçmiş günler + (tahmin açıksa) gelecekteki tahmin günleri
@@ -127,6 +127,8 @@
           g += '<circle cx="' + X + '" cy="' + Y + '" r="4" fill="' + renk + '"/><text x="' + tx + '" y="' + (up ? Y - 10 : Y + 18) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + renk + '">' + (up ? "▲ " : "▼ ") + tr(P[p.i].v) + ' · ' + gun(P[p.i].d) + '</text>'; });
         var son = P[n0 - 1], ilk = P[0], deg = (son.v / ilk.v - 1) * 100;
         g += '<circle cx="' + Xs + '" cy="' + ys(son.v) + '" r="4.5" fill="#f8fafc"/>';
+        if (MP) { var My = Math.max(pt + 14, Math.min(Hh - pb - 6, ys(MP.v))), dis = MP.v > hi ? " ↑" : MP.v < lo ? " ↓" : "", Mt = "Max pain " + tr(MP.v) + dis, Mw = Mt.length * 6.6 + 34;
+          g += '<g class="mpn" role="button" tabindex="0" style="cursor:pointer" aria-label="' + Mt + ', açıklamasını aç"><line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + My + '" y2="' + My + '" stroke="#e879f9" stroke-width="1.6" stroke-dasharray="3 5"/><rect x="' + (W - pr - Mw) + '" y="' + (My - 12) + '" width="' + Mw + '" height="24" rx="12" fill="#3b1145" stroke="#e879f9"/><text x="' + (W - pr - Mw / 2) + '" y="' + (My + 4) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#fbe7ff">' + Mt + ' ⓘ</text></g>'; }
         var AD = { dusus: "Düşüş erken uyarısı", cikis: "Çıkış erken uyarısı" }, RK = { dusus: "#ef4444", cikis: "#22c55e" }, say = {}, cn = 0;
         AL.forEach(function (r) { var d = r[0], q = ix(d); if (q < 0 && d > son.d) { if (r[5]) return; q = n0 - 1; } if (q < 0) return; say[q] = (say[q] || 0) + 1; cn++;
           var X = xs(q), Y = Hh - 37 - (say[q] - 1) * 24, ip = gun(d) + ": " + AD[r[1]] + " saat " + r[2] + (r[3] ? ", kalktı " + r[3] : "");
@@ -134,15 +136,18 @@
         var orn = function (t) { var L = AL.filter(function (r) { return r[1] === t && r[5]; }), k = L.filter(function (r) { var v = parseFloat(r[4]); return t === "dusus" ? v < 0 : v > 0; }).length; return L.length >= 5 ? " %" + Math.round(100 * k / L.length) : ""; };
         el.innerHTML = '<div class="g"><h3><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:.38em;background:rgba(197,160,89,.18);box-shadow:inset 0 0 0 1px rgba(197,160,89,.6);vertical-align:-.35em"><svg viewBox="0 0 24 24" class="pf-ikon" style="width:1.08em;height:1.08em;display:block;fill:none;stroke:#d9a93f;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 3.5V20h16.5"/><path d="M7.5 15.5l4-5 3.2 3 5-7"/></svg></span> ' + C.ad + ': son 1 ay</h3><div class="alt">Günlük kapanışlar · ' + gun(ilk.d) + ' – ' + gun(son.d) + ' · ▲ tepe ▼ dip · numaralar önemli olaylar · büyütmek için grafiğe tıklayın</div>' +
           '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="' + C.ad + ' son bir ay grafiği">' + g + '</svg>' +
+          (MP ? '<details class="mpd"' + (mpAc ? " open" : "") + '><summary>🧲 Max pain: ' + tr(MP.v) + ' <small>güncelleme ' + gun(MP.g) + '</small></summary><p><b>Sabit bir rakam değildir.</b> ' + gun(MP.d) + ' vadesinde opsiyon alanların toplamda en az para kazanacağı fiyattır. Yeni opsiyon alınıp satıldıkça değişir. Çarşamba ve cuma günleri güncelliyoruz. Fiyat vadeye yaklaşırken bu noktaya doğru çekilebilir, ama kesin kural değildir. Kaynak: ' + MP.k + '.</p></details>' : "") +
           (cn ? '<div class="not" style="font-size:12px;color:inherit;opacity:.85">🔔 <b style="color:#ef4444">Kırmızı çan</b>: düşüş erken uyarısı (başarı' + orn("dusus") + ') · <b style="color:#22c55e">yeşil çan</b>: çıkış erken uyarısı (başarı' + orn("cikis") + '). Çarpılıysa uyarı aynı gün kalktı. Uyarılar Nasdaq 100 içindir; başarı, hareketin o gün kapanışa kadar sürmesidir. Kesinlik değildir.</div>' : "") +
           (T.length ? '<label class="tk' + (acik ? " ac" : "") + '"><input type="checkbox" id="grTk"' + (acik ? " checked" : "") + '> ' + '🎯 Tahminlerimizi göster' + ' <small>(turuncu kesikli çizgi)</small></label>' : "") +
           (acik && tSat.length ? '<ul class="ol tsat">' + tSat.join("") + '</ul>' + (BO.length > 1 ? '<div class="bo-o">SON ' + BO.length + ' HAFTANIN ORTALAMASI: %' + Math.round(BO.reduce(function (a, b) { return a + b; }, 0) / BO.length) + '</div>' : "") + '<div class="not">Başarı oranı, Cuma hedefimizin Cuma kapanışına ne kadar yakın olduğunu 0–100 arasında gösterir.</div>' : "") +
           '<div class="ozet"><span>Son kapanış: <b>' + tr(son.v) + '</b></span><span>1 ayda: <b style="color:' + (deg >= 0 ? "#86efac" : "#fca5a5") + '">' + (deg >= 0 ? "+%" : "−%") + Math.abs(deg).toFixed(1).replace(".", ",") + '</b></span><span>Ayın zirvesi: <b>' + tr(P[mx].v) + '</b> (' + gun(P[mx].d) + ')</span><span>Ayın dibi: <b>' + tr(P[mn].v) + '</b> (' + gun(P[mn].d) + ')</span></div>' +
           (liste.length ? '<ul class="ol">' + liste.map(function (x, q) { return '<li><b>' + (q + 1) + '</b>' + gun(x.o.d) + ': ' + x.o.t + '</li>'; }).join("") + '</ul>' : "") +
           '<div class="not">' + (C.fon ? 'Değerler ' + C.fon + ' fonu üzerinden hesaplanır; yaklaşıktır.' : C.egri ? 'Kaynak: ABD Hazinesi günlük getiri verisi.' : C.gram ? 'Ons altın ve Dolar/TL kapanışlarından hesaplanır; yaklaşıktır.' : 'Günlük kapanış fiyatları.') + '</div>' + (T.length ? '<div class="not">Buradaki tahminler PiyasaYorum\'un kendi öngörüleridir; bir tür beyin jimnastiğidir. Piyasanın nasıl işlediğini daha iyi anlamanıza yardımcı olmak için hazırlanır. <b>Yatırım tavsiyesi değildir.</b></div>' : "") + '</div>';
+        var mn_ = el.querySelector(".mpn"), md = el.querySelector(".mpd"); if (md) md.ontoggle = function () { mpAc = md.open; }; if (mn_) { var mf = function (e) { e.stopPropagation(); e.preventDefault(); md.open = !md.open; if (md.open) md.scrollIntoView({ block: "nearest" }); }; mn_.addEventListener("click", mf); mn_.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") mf(e); }; }
         var cb = document.getElementById("grTk"); if (cb) cb.onchange = function () { acik = cb.checked; try { localStorage.setItem("py_gr_tahmin", acik ? "1" : "0"); } catch (e) {} ciz(); };
       }
-      ciz();
+ ciz();
+      if (V === "btc") getir("sheet=MaxPain").then(function (t) { var L = csv(t).filter(function (r) { return r[0] === V && /^\d{4}-\d{2}-\d{2}$/.test(r[1]) && num(r[2]) > 0 && Date.now() < Date.parse(r[1] + "T08:00:00Z"); }).sort(function (a, b) { return a[1] < b[1] ? -1 : 1; }); if (L[0]) { MP = { d: L[0][1], v: num(L[0][2]), g: L[0][3], k: String(L[0][4] || "basın").replace(/[<>&"]/g, "") }; ciz(); } }).catch(function () {});
       // v6: erken uyarı çanları (Nasdaq, S&P 500, Bitcoin ve hisseler). Yalnızca sonuç okunur.
       var UYARI = false; if (UYARI && (V === "ndx" || V === "spx" || V === "btc" || (C.hisse && C.hisse !== "IEF"))) getir("sheet=Alarmlar").then(function (t) {
         AL = csv(t).filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && (r[1] === "dusus" || r[1] === "cikis"); }); if (AL.length) ciz();
