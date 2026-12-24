@@ -9,7 +9,7 @@
     ndx: { col: 0, ad: "Nasdaq 100", fon: "QQQ", dec: 0 }, spx: { col: 7, ad: "S&P 500", fon: "SPY", dec: 0 },
     gold: { col: 1, ad: "Ons Altın", dogru: 1, dec: 0, on: "$" }, silver: { col: 8, ad: "Gümüş", fon: "SLV", dec: 2, on: "$" },
     dxy: { col: 3, ad: "Dolar Endeksi", fon: "UUP", dec: 2 }, oil: { col: 5, ad: "Ham Petrol", fon: "USO", dec: 2, on: "$" },
-    btc: { col: 4, ad: "Bitcoin", dogru: 1, dec: 0, on: "$" }, us10y: { egri: 1, ad: "ABD 10Y Tahvil", dec: 2, son: "%" },
+    btc: { col: 4, ad: "Bitcoin", dogru: 1, dec: 0, on: "$" }, us10y: { egri: 1, ad: "ABD 10Y Tahvil Getirisi", dec: 2, son: "%" },
     gram: { gram: 1, ad: "Gram Altın", tahminAd: "Ons Altın", dec: 0, son: " ₺" }
   };
   var OYN = { ndx: 1, spx: .8, gold: 1, silver: 1.3, us10y: 1.5, dxy: .5, btc: 2.5, oil: 1.8, gram: 1 }; // panodaki oynaklık katsayıları
