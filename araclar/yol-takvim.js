@@ -33,7 +33,7 @@
   var YE = "#22a35a", KI = "#dc4a4a", AL = "#c5a059";
   window.PYYol = function (o) {
     var V = o.v, b0 = pzt(ms(o.bugun)), N = 27, bit = b0 + N * 7 * GUN, E = hesap(V).filter(function (e) { var t = ms(e.d); return t >= ms(o.bugun) && t < bit; }); if (!E.length) return "";
-    var W = 1100, L = 74, R = 10, cw = (W - L - R) / N, X = function (i) { return L + i * cw; }, H1 = 46, HC = 96, yB = H1 + HC + 66, bb = 13, yN = yB + 80, HN = 120, H = o.ndx && o.ndx.length ? yN + HN + 26 : yB + 62, s = "";
+    var W = 1100, L = 74, R = 10, cw = (W - L - R) / N, X = function (i) { return L + i * cw; }, H1 = 46, HC = 96, yB = H1 + HC + 66, bb = 13, yN = yB + 80, HN = 120, H = o.ndx && o.ndx.length ? yN + HN + 26 : yB + 84, s = "";
     var T = function (x, y, t, z, a) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + z + '" fill="currentColor" ' + (a || "") + ">" + t + "</text>"; }, O = ' text-anchor="middle"', hf = [];
     for (var i = 0; i < N; i++) { var h0 = b0 + i * 7 * GUN, L2 = E.filter(function (e) { var t = ms(e.d); return t >= h0 && t < h0 + 7 * GUN; }); hf.push({ t: h0, L: L2, r: Math.max(-5, Math.min(5, L2.reduce(function (a, e) { return a + e.r; }, 0))) }); }
     /* aylar ve haftalar */
