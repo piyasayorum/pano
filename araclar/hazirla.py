@@ -14,6 +14,8 @@ HAZIR = {
   "dortlu": "[...document.querySelectorAll('#miniKart .db-c')].filter(e => e.textContent.trim()).length === 4",
   "portfoy": "document.querySelectorAll('#miniKart .pf-k').length >= 5 && !!document.querySelector('#miniKart .pf-svg') && !document.querySelector('#miniKart .pf-yuk')",
 }
+# 26 Aralik: cuma kapanisindan yeni haftanin tahmini yazilana kadar kartlarda "Beklenti yakinda" yazar; is durmasin, kopya canlidaki gibi alinir (karne rozeti = veriler geldi)
+GEVSEK = {"vitrin": "document.querySelectorAll('#miniKart .vt-k').length >= 16 && !!document.querySelector('#miniKart .vt-karne') && !/kleniyor/.test(document.querySelector('#miniKart').innerText)"}
 # B plani: canli veri gelmezse kutularda gosterilecek son calisan hal -> hazir/yedek.json (bir kutu hazirlanamazsa eskisi korunur)
 YEDEK = {
   "nabiz": "!!document.querySelector('#miniKart .pn-kisa .hp-skor') && document.querySelector('#miniKart').innerText.length > 1500",
@@ -85,7 +87,10 @@ async def main():
       if os.environ.get("DENEME"): await sf.add_init_script(open(os.environ["DENEME"], encoding="utf-8").read())
       await sf.goto(ADRES, wait_until="domcontentloaded")
       if os.environ.get("DENEME"): await sf.wait_for_timeout(1500); await sf.evaluate("window.__dene && window.__dene()")
-      await sf.wait_for_function(kosul, timeout=90000)
+      try: await sf.wait_for_function(kosul, timeout=45000 if mod in GEVSEK else 90000)
+      except Exception:
+        if mod not in GEVSEK: raise
+        await sf.wait_for_function(GEVSEK[mod], timeout=45000); print("gevsek kosul", mod)
       if mod == "vitrin":
         try: await sf.wait_for_selector('#miniKart .vt-karne', timeout=25000, state='attached')
         except Exception: pass # karne rozeti yoksa kopya yine yazilir
