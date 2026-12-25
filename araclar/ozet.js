@@ -10,7 +10,8 @@
   css.textContent = 'html,body{margin:0;background:transparent;font-family:"Karla",system-ui,-apple-system,"Segoe UI",sans-serif;color:#e2e8f0}' +
     '.k{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:700px){.k{grid-template-columns:1fr}}' +
     '.c{background:#111827;border:1px solid #c5a059;border-radius:16px;padding:18px}' +
-    '.c h3{margin:0 0 10px;font-size:18px;color:#c5a059}' +
+    '.c h3{margin:0 0 10px;font-size:18px;color:#c5a059}.c h3 small{font-size:14px;font-weight:600;color:#cbd5e1}' +
+    '.dv{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;padding:13px 16px;border-radius:14px;background:rgba(63,158,163,.16);border:1px solid rgba(63,158,163,.8)}.dv span{font-size:15.5px;font-weight:700}.dv small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#cbd5e1}.dv .dg{display:flex;flex-wrap:wrap;gap:8px}.dv button{font:inherit;font-size:14px;font-weight:700;padding:9px 14px;border-radius:99px;border:1px solid rgba(63,158,163,.8);background:rgba(63,158,163,.32);color:#e8f7f6;cursor:pointer}' +
     '.c .s{display:flex;gap:10px;margin-bottom:10px}' +
     '.c .s div{flex:1;background:#0b1222;border-radius:10px;padding:8px 10px;font-size:12px;color:#94a3b8}' +
     '.c .s b{display:block;font-size:17px;color:#f8fafc;margin-top:2px}' +
@@ -33,12 +34,19 @@
       var o = j[V]; if (!o) { el.innerHTML = ""; return; }
       var tarih = o.guncelleme ? '<div class="g">Son güncelleme: ' + g(o.guncelleme.split("-").reverse().join(".")) + "</div>" : "";
       if (B === "seviye") {
-        var bk = o.beklenti || {};
-        el.innerHTML = '<div class="k">' +
-          '<div class="c"><h3>Aylık destek ve direnç</h3><div class="s"><div>Destek<b>' + g(o.aylik.destek) + "</b></div><div>Direnç<b>" + g(o.aylik.direnc) + "</b></div></div><p>" + g(o.aylik.not) + "</p></div>" +
-          '<div class="c"><h3>Haftalık destek ve direnç</h3><div class="s"><div>Destek<b>' + g(o.haftalik.destek) + "</b></div><div>Direnç<b>" + g(o.haftalik.direnc) + "</b></div></div><p>" + g(o.haftalik.not) + "</p></div>" +
-          '<div class="c"><h3>Bu hafta beklentimiz</h3><div class="bkw"><div class="bk">' + g(bk.baslik) + "</div>" + (bk.ikon ? '<span class="ik" title="Piyasa Durumu hava ikonu">' + g(bk.ikon) + "</span>" : "") + "</div><p>" + g(bk.metin) + "</p></div>" +
+        var bk = o.beklenti || {}, AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"], gd = new Date((o.guncelleme || "") + "T12:00:00"), aylikT = "", haftaT = "";
+        if (!isNaN(gd)) { /* v5: hangi ayın ve haftanın seviyesi; hafta sonu yazılan, gelecek haftanındır */
+          aylikT = " (" + AY[gd.getMonth()] + " " + gd.getFullYear() + ")"; var hg = (gd.getDay() + 6) % 7, p1 = new Date(gd), p2; p1.setDate(gd.getDate() - hg + (hg > 4 ? 7 : 0)); p2 = new Date(p1); p2.setDate(p1.getDate() + 4);
+          haftaT = " (" + p1.getDate() + (p1.getMonth() !== p2.getMonth() ? " " + AY[p1.getMonth()] : "") + "–" + p2.getDate() + " " + AY[p2.getMonth()] + " " + p2.getFullYear() + ")"; }
+        var davet = V === "ndx" ? '<div class="dv"><span>🎯 Sen de tahmin yapmak ister misin?<small>Nasdaq 100 için bu haftanın ya da ay sonunun hedefini yaz, Tahmin Ligi\'nde puan topla.</small></span><span class="dg"><button type="button" data-f="1">📅 Haftalık tahminimi yaz →</button><button type="button" data-f="2">🗓️ Ay sonu tahminimi yaz →</button></span></div>' : "";
+        el.innerHTML = davet + '<div class="k">' +
+          '<div class="c"><h3>Aylık destek ve direnç<small>' + aylikT + '</small></h3><div class="s"><div>Destek<b>' + g(o.aylik.destek) + "</b></div><div>Direnç<b>" + g(o.aylik.direnc) + "</b></div></div><p>" + g(o.aylik.not) + "</p></div>" +
+          '<div class="c"><h3>Haftalık destek ve direnç<small>' + haftaT + '</small></h3><div class="s"><div>Destek<b>' + g(o.haftalik.destek) + "</b></div><div>Direnç<b>" + g(o.haftalik.direnc) + "</b></div></div><p>" + g(o.haftalik.not) + "</p></div>" +
+          '<div class="c"><h3>Bu hafta beklentimiz<small>' + haftaT + '</small></h3><div class="bkw"><div class="bk">' + g(bk.baslik) + "</div>" + (bk.ikon ? '<span class="ik" title="Piyasa Durumu hava ikonu">' + g(bk.ikon) + "</span>" : "") + "</div><p>" + g(bk.metin) + "</p></div>" +
           "</div>" + tarih;
+        el.querySelectorAll(".dv button").forEach(function (b) { b.onclick = function () { /* form, aynı sayfadaki tablo kutusunda açılır */
+          var ay = b.getAttribute("data-f") === "2", bul = null, W = window.parent; try { [].some.call(W.document.querySelectorAll(".grid-embed, [data-py-hazir]"), function (e) { var fr = e.querySelector("iframe"), K = [e.shadowRoot, fr && fr !== window.frameElement ? fr.contentDocument : null]; return K.some(function (r) { if (!r) return false; bul = [].filter.call(r.querySelectorAll(".tf-ac"), function (x) { return /ay sonu/i.test(x.textContent) === ay; })[0] || null; if (bul) W.scrollTo({ top: W.scrollY + e.getBoundingClientRect().top - 70, behavior: "smooth" }); return !!bul; }); }); } catch (x) {}
+          if (bul) { var y = b.textContent; b.textContent = "Form açılıyor…"; bul.click(); setTimeout(function () { b.textContent = y; }, 6000); } else W.location.href = "/cep#tahmin"; }; });
       } else if (B === "sss") {
         var SORU = o.sorular || {}, ss = o.sss || {};
         var sira = Object.keys(SORU).length ? Object.keys(SORU) : Object.keys(ss);
