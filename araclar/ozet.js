@@ -32,7 +32,7 @@
     .then(function (r) { return r.json(); })
     .then(function (j) {
       var o = j[V]; if (!o) { el.innerHTML = ""; return; }
-      var tarih = o.guncelleme ? '<div class="g">Son güncelleme: ' + g(o.guncelleme.split("-").reverse().join(".")) + "</div>" : "";
+      var tarih = o.guncelleme ? '<div class="g">Son güncelleme: ' + g(o.guncelleme.split("-").reverse().join(".")) + " · Kişisel öngörümüzdür, <b>yatırım tavsiyesi değildir.</b></div>" : "";
       if (B === "seviye") {
         var bk = o.beklenti || {}, AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"], gd = new Date((o.guncelleme || "") + "T12:00:00"), aylikT = "", haftaT = "";
         if (!isNaN(gd)) { /* v5: hangi ayın ve haftanın seviyesi; hafta sonu yazılan, gelecek haftanındır */
