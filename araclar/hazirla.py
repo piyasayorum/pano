@@ -173,6 +173,14 @@ async def main():
                 eh = json.load(open(by, encoding="utf-8"))["h"] if os.path.exists(by) else {}
                 eh.update(bs); json.dump({"h": dict(sorted(eh.items()))}, open(by, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("basari", len(eh), "hafta")
             except Exception as e: print("basari okunamadi", str(e)[:200])
+          if mod == "hisse":
+            try: # 26 Aralık: aylık hisse tahmini ilk yazıldığı günün tarihi ve fiyatıyla saklanır; hedef kaynağı (q) değişmedikçe ellenmez
+              hk = await sf.evaluate("() => hsAyKayit()"); hy = os.path.join(KD, "hissetahmin.json"); eski = json.load(open(hy, encoding="utf-8")) if os.path.exists(hy) else {}
+              for ay, S in hk.items():
+                for k, x in S.items():
+                  if eski.setdefault(ay, {}).get(k, {}).get("q") != x["q"]: eski[ay][k] = x
+              json.dump(dict(sorted(eski.items())), open(hy, "w", encoding="utf-8"), separators=(",", ":")); print("hissetahmin", {k: len(v) for k, v in eski.items()})
+            except Exception as e: print("hisse tahmini saklanamadi", str(e)[:200])
           json.dump({"t": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "html": html, "css": css, "canli": canli}, open(os.path.join(KD, ad + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
           print("ayri", ad, asil, boy, len(html) + len(css))
         except Exception as e: print("AYRI ALINAMADI", ad, str(e)[:160].replace("\n", " "))
