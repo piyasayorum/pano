@@ -49,6 +49,8 @@
     sv.addEventListener("pointermove", goster); sv.addEventListener("pointerdown", goster); boy();
   }
   function boy() { try { var f = window.frameElement; if (!f) return; var b = Math.ceil(document.body.scrollHeight && el.getBoundingClientRect().bottom + window.scrollY) + 6; if (Math.abs(f.offsetHeight - b) > 3) f.style.height = b + "px"; } catch (e) {} }
+  /* bölümün altındaki sabit boş satır (33.5vw / 1fr) kısalsın */
+  (function () { try { var f = window.frameElement, e = f && f.closest(".layout-element"), b = e && e.parentElement; if (!b) return; ["--small-desktop-grid-template-rows", "--t-grid-template-rows", "--grid-template-rows"].forEach(function (n) { var v = b.style.getPropertyValue(n); if (v) b.style.setProperty(n, v.trim().replace(/(1fr|[\d.]+vw)$/, "24px")); }); b.style.gridTemplateRows = ""; delete b.dataset.pyW; } catch (x) {} })();
   var gen = 0; setInterval(function () { var t = acikMi(); if (t !== tema || Math.abs(el.clientWidth - gen) > 4) { tema = t; gen = el.clientWidth; ciz(); } boy(); }, 700); tema = acikMi(); gen = el.clientWidth;
   var t5 = "?t=" + Math.floor(Date.now() / 3e5);
   Promise.all([fetch(KOK + "araclar/veri-uzun.json" + t5).then(function (r) { return r.json(); }), fetch(T).then(function (r) { return r.text(); }), fetch(KOK + "hazir/k/rakam.json" + t5).then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (Z) {
