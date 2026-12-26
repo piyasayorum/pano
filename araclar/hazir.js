@@ -32,12 +32,12 @@
     /* 26 Aralık: kutu uzayınca (yorum açılınca) alttaki bölümün üstüne binmesin. Hostinger satırlara sabit boy veriyor; taşma görülünce satırlar uzayabilir yapılır, kutu kısalınca eski boyuna döner */
     var satG = 0, satir = function () { try {
       var L = kutu.closest(".block-layout--layout") || kutu.closest(".block-layout"); if (!L) return; var w = P.innerWidth;
-      if (satG && satG !== w) { L.style.removeProperty("grid-template-rows"); L.style.removeProperty("height"); satG = 0; }
-      if (satG) return; var c = P.getComputedStyle(L); if (c.display !== "grid") return;
+      if (satG && satG !== w) { L.style.removeProperty("grid-template-rows"); L.style.removeProperty("height"); delete L.dataset.pyEsnek; satG = 0; }
+      var c = P.getComputedStyle(L); if (c.display !== "grid") return;
       var k = kutu.getBoundingClientRect(), O = kutu; while (O.parentElement && O.parentElement !== L) O = O.parentElement;
       var tas = k.bottom > L.getBoundingClientRect().bottom + 3 || [].some.call(L.children, function (e) { if (e === O) return false; var r = e.getBoundingClientRect(); return r.height > 4 && r.top > k.top + 20 && r.top < k.bottom - 3 && r.left < k.right - 4 && r.right > k.left + 4; });
       if (!tas) return; var R = c.gridTemplateRows.split(" "); if (!R.length || R.some(function (x) { return !/^[\d.]+px$/.test(x); })) return;
-      L.style.setProperty("grid-template-rows", R.map(function (x) { return "minmax(" + x + ",auto)"; }).join(" "), "important"); L.style.setProperty("height", "auto", "important"); satG = w;
+      L.style.setProperty("grid-template-rows", R.map(function (x) { return "minmax(" + x + ",auto)"; }).join(" "), "important"); L.style.setProperty("height", "auto", "important"); L.dataset.pyEsnek = "1"; satG = w;
     } catch (e) {} };
     boy(); tema(); satir(); P.setInterval(function () { boy(); tema(); satir(); }, 1000); S.addEventListener("toggle", function () { boy(); satir(); }, true);
     if (MOD === "portfoy") try { /* paylaşılan linkle gelen: portföy hazır kopyada da hemen bulunur */

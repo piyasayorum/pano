@@ -182,7 +182,7 @@
       Object.values(ek).forEach(([r, dd]) => { satirEk[r] = Math.max(satirEk[r] || 0, dd); });
       let top = 0; Object.keys(satirEk).forEach(r => { yeni[r] += satirEk[r]; top += satirEk[r]; });
       const L = yeni.length - 1; if (top > 0 && !(L in satirEk) && /fr/.test(bl.dataset.pyHam || "")) yeni[L] = Math.max(16, kok[L] - top);
-      const css = yeni.map(v => v.toFixed(1) + "px").join(" ");
+      const css = yeni.map(v => bl.dataset.pyEsnek ? "minmax(" + v.toFixed(1) + "px, auto)" : v.toFixed(1) + "px").join(" "); /* 26 Aralık: hazir.js "pyEsnek" der ise satır, açılan yorumla uzayabilir */
       if (bl.style.gridTemplateRows !== css) bl.style.gridTemplateRows = css;
     } catch (e) {}
   }
