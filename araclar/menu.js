@@ -96,6 +96,10 @@
     b.innerHTML = '<span style="height:20px;display:grid;place-items:center">' + ik("menu").replace("<svg", '<svg width="23" height="23"') + "</span><span>Menü</span>";
     b.addEventListener("click", function () { pnAc(!pn.classList.contains("ac")); }); c.classList.add("b5"); c.appendChild(b);
   }
+  /* 26 Aralık: gelecek hafta için tahmin gönderildiyse alttaki düğme "Tahmin yaptın" der; dokununca form yine açılır, değiştirilebilir */
+  function tahminYazi() { var c = document.getElementById("pyCepNav"); if (!c) return; var v = false; try { var o = JSON.parse(localStorage.getItem("py_tf_durum") || "{}"); v = !!o.h && o.h > new Date(Date.now() + 108e5).toISOString().slice(0, 10); } catch (e) {}
+    [].forEach.call(c.children, function (e) { var t = e.lastElementChild, i = e.firstElementChild; if (!t || t === i || !/^Tahmin (Yap|yaptın)$/.test(t.textContent)) return; var y = v ? "Tahmin yaptın" : "Tahmin Yap"; if (t.textContent === y) return; t.textContent = y; t.style.whiteSpace = "nowrap"; t.style.letterSpacing = v ? "-.2px" : ""; i.textContent = v ? "✅" : "🎯"; e.setAttribute("aria-label", v ? "Tahmin yaptın, değiştirmek için dokun" : "Tahmin Yap"); }); }
+  setInterval(tahminYazi, 1500);
   /* telefonda üst üste binen yazı kutularını alt alta dizer */
   function diz() {
     if (R.clientWidth > TEL) return;
