@@ -24,7 +24,7 @@ YEDEK = {
 }
 # Ayri dosyalar: her kutunun kendi kucuk kopyasi -> hazir/k/<ad>.json. (ad, MOD, sayfa adresi, hazir kosulu, canlida beklenen oge)
 _AY = " && !!document.querySelector('#miniKart .mk-ay')"
-_K = "document.querySelectorAll('#miniKart .mk-gun').length >= 2 && !!document.querySelector('#miniKart .mk-ay') && !/hafta başında açıklanır|kleniyor/.test(document.querySelector('#miniKart').innerText)"
+_K = "document.querySelectorAll('#miniKart .mk-gun').length >= 2 && !!document.querySelector('#miniKart .mk-ay') && !/hafta başında açıklanır|ükleniyor/.test(document.querySelector('#miniKart').innerText)"
 _KH = "!!document.querySelector('#miniKart .mk-hf, #miniKart .mk-hafta')"
 _L = "document.querySelector('#miniKart').innerText.length > 150 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)"
 _T = "document.querySelectorAll('td .day-card, td').length > 6 && !!document.querySelector('table') && /Gerçekleşme/.test(document.body.innerText)"
