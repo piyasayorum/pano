@@ -203,6 +203,23 @@
       .then(function () { return bek(700); }).then(function () { kirp(g); return bek(1500); }).then(function () { kirp(g); return bek(700); }).then(function () { return oyn(g, [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], 200); }).then(function () { return oyn(im, [{ transform: X(0, 0) }, { transform: X(0, 1) }], 240); }).catch(function () {}).then(function () { g.remove(); im.getAnimations().forEach(function (a) { a.cancel(); }); delete k.dataset.t; });
   }
   function selam() { var o = oku(); if (!o || window.top !== window) return; try { if (Date.now() - (+localStorage.getItem("py_bal_gez2") || 0) < 216e5) return; if (az() || document.hidden) return; localStorage.setItem("py_bal_gez2", Date.now()); } catch (e) { return; } gez(o); }
+  /* 26 Aralık (v590, kullanıcı): HAFTANIN TEBRİĞİ. Haftanın Analisti ile haftayı önde bitirenler, sitenin hangi sayfasında olurlarsa olsunlar haftada bir kez görür. Liste basari.json "t" alanından gelir (hazirla.py) */
+  function tebrik() {
+    if (window.top !== window || document.hidden) return; var rz = "", D = function (t) { return String(t || "").trim().toLocaleLowerCase("tr-TR"); };
+    try { rz = (JSON.parse(localStorage.getItem("py_uye_kart") || "null") || {}).r || JSON.parse(localStorage.getItem("py_profil") || "{}").rumuz || ""; if (!rz || Date.now() - (+localStorage.getItem("py_teb_b") || 0) < 36e5) return; localStorage.setItem("py_teb_b", Date.now()); } catch (e) { return; }
+    fetch("https://piyasayorum.github.io/pano/hazir/k/basari.json?t=" + Math.floor(Date.now() / 6e5)).then(function (r) { return r.json(); }).then(function (o) {
+      var t = o && o.t; if (!t || !/^\d{4}-\d\d-\d\d$/.test(t.k) || localStorage.getItem("py_teb") === t.k || Date.now() - Date.parse(t.k) > 14 * 864e5) return;
+      var i = (t.L || []).map(D).indexOf(D(rz)), a = D(t.a) === D(rz); if (i < 0 && !a) return; localStorage.setItem("py_teb", t.k);
+      var k = document.createElement("div"), ek = function (tg, y, st) { var e = document.createElement(tg); e.textContent = y; e.style.cssText = st; return e; }, yz = document.createElement("div"); yz.style.cssText = "flex:1;min-width:0"; k.id = "pyTeb"; k.setAttribute("role", "status");
+      k.style.cssText = "position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483100;display:flex;align-items:center;gap:12px;width:min(440px,calc(100vw - 24px));box-sizing:border-box;padding:13px 12px 13px 16px;border:1px solid #facc15;border-radius:18px;background:#1a2234;color:#f1f5f9;box-shadow:0 18px 50px rgba(0,0,0,.5);font:500 15px/1.35 Karla,'DM Sans',system-ui,sans-serif";
+      k.appendChild(ek("span", a ? "🏆" : ["🥇", "🥈", "🥉"][i] || "🎖️", "font-size:34px;line-height:1"));
+      yz.appendChild(ek("b", "Tebrikler " + String(rz).slice(0, 24) + "!", "display:block;font-size:17px;color:#fde68a")); yz.appendChild(ek("span", a ? "Haftanın Analisti sensin." : (+t.n > 1 ? (+t.n) + " katılımcı arasında haftayı " : "Haftayı ") + (i + 1) + ". sırada bitirdin.", "display:block"));
+      var g = ek("a", "Profilimde gör →", "display:inline-block;margin-top:4px;color:#7dd3fc;font-weight:700"); g.href = "/profilim"; yz.appendChild(g); k.appendChild(yz);
+      var x = ek("button", "✕", "flex:none;align-self:flex-start;width:36px;height:36px;border:0;border-radius:50%;background:rgba(148,163,184,.2);color:#f1f5f9;font-size:16px;cursor:pointer"); x.type = "button"; x.setAttribute("aria-label", "Kapat"); x.onclick = function () { k.remove(); }; k.appendChild(x); document.body.appendChild(k); setTimeout(function () { k.remove(); }, 2e4);
+      if (!az() && k.animate) k.animate([{ opacity: 0, transform: "translate(-50%,-30px)" }, { opacity: 1, transform: "translate(-50%,0)" }], { duration: 420, easing: "ease-out" });
+    }).catch(function () {});
+  }
+  setTimeout(tebrik, 5000); window.addEventListener("storage", function (e) { if (e.key === "py_uye_kart") setTimeout(tebrik, 1500); });
   window.pyBalina = { gez: function () { var o = oku(); if (o) gez(o); }, tur: tur };
   setTimeout(selam, 3000); window.addEventListener("storage", function (e) { if (e.key === "py_uye_kart") setTimeout(selam, 1500); }); setInterval(tur, 18e4); setTimeout(tur, 45e3);
   function basla() { kur(); ortak(); }

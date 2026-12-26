@@ -171,7 +171,11 @@ async def main():
               bs = await sf.evaluate("() => balBasari()"); by = os.path.join(KD, "basari.json")
               if bs is not None:
                 eh = json.load(open(by, encoding="utf-8"))["h"] if os.path.exists(by) else {}
-                eh.update(bs); json.dump({"h": dict(sorted(eh.items()))}, open(by, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("basari", len(eh), "hafta")
+                eh.update(bs)
+                try: tb = await sf.evaluate("() => haftaTebrik()")
+                except Exception as e: tb = None; print("tebrik", str(e)[:120])
+                tb = tb or (json.load(open(by, encoding="utf-8")).get("t") if os.path.exists(by) else None)
+                json.dump({"h": dict(sorted(eh.items())), "t": tb}, open(by, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("basari", len(eh), "hafta")
             except Exception as e: print("basari okunamadi", str(e)[:200])
           if mod == "hisse":
             try: # 26 Aralık: aylık hisse tahmini ilk yazıldığı günün tarihi ve fiyatıyla saklanır; hedef kaynağı (q) değişmedikçe ellenmez
