@@ -175,7 +175,12 @@ async def main():
                 try: tb = await sf.evaluate("() => haftaTebrik()")
                 except Exception as e: tb = None; print("tebrik", str(e)[:120])
                 tb = tb or (json.load(open(by, encoding="utf-8")).get("t") if os.path.exists(by) else None)
-                json.dump({"h": dict(sorted(eh.items())), "t": tb}, open(by, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("basari", len(eh), "hafta")
+                ek = {} # 26 Aralık: haftanın varlık birincileri (y) ve onaylanmış üye yorumları (m); okunamazsa eskisi kalır
+                for an, ks in (("y", "() => haftaBirinci()"), ("m", "() => yhCek()")):
+                  try: ek[an] = await sf.evaluate(ks)
+                  except Exception as e: ek[an] = None; print("yorum hakki", an, str(e)[:120])
+                  if ek[an] is None: ek[an] = json.load(open(by, encoding="utf-8")).get(an) if os.path.exists(by) else None
+                json.dump({"h": dict(sorted(eh.items())), "t": tb, "y": ek["y"], "m": ek["m"]}, open(by, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("basari", len(eh), "hafta")
             except Exception as e: print("basari okunamadi", str(e)[:200])
           if mod == "hisse":
             try: # 26 Aralık: aylık hisse tahmini ilk yazıldığı günün tarihi ve fiyatıyla saklanır; hedef kaynağı (q) değişmedikçe ellenmez

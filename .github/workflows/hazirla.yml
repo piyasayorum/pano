@@ -6,6 +6,7 @@ on:
     - cron: "17 10 * * *"  # 13:17
     - cron: "42 14 * * 1-5" # 17:42 ABD açılışı sonrası
     - cron: "47 15-20 * * 1-5" # ABD seansinda saat basi: B plani yedegi taze kalsin
+    - cron: "52 6-20/2 * * 0,6" # hafta sonu 2 saatte bir: onaylanan üye yorumları gecikmesin
   workflow_dispatch:
   push:
     paths: ["index.html", "araclar/hazirla.py"]
