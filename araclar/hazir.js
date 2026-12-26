@@ -29,7 +29,17 @@
     kutu.setAttribute("data-py-hazir", MOD);
     var boy = function () { for (var e = kutu, n = 0; e && n < 2; e = e.parentElement, n++) { if (e.style.height !== "auto") e.style.height = "auto"; if (e.style.minHeight !== "0px") e.style.minHeight = "0px"; } };
     var tema = function () { var a = false; try { a = localStorage.getItem("py_tema") === "acik"; } catch (e) {} if ((kutu.getAttribute("data-tema") === "acik") !== a) kutu.setAttribute("data-tema", a ? "acik" : "koyu"); };
-    boy(); tema(); P.setInterval(function () { boy(); tema(); }, 1000);
+    /* 26 Aralık: kutu uzayınca (yorum açılınca) alttaki bölümün üstüne binmesin. Hostinger satırlara sabit boy veriyor; taşma görülünce satırlar uzayabilir yapılır, kutu kısalınca eski boyuna döner */
+    var satG = 0, satir = function () { try {
+      var L = kutu.closest(".block-layout--layout") || kutu.closest(".block-layout"); if (!L) return; var w = P.innerWidth;
+      if (satG && satG !== w) { L.style.removeProperty("grid-template-rows"); L.style.removeProperty("height"); satG = 0; }
+      if (satG) return; var c = P.getComputedStyle(L); if (c.display !== "grid") return;
+      var k = kutu.getBoundingClientRect(), O = kutu; while (O.parentElement && O.parentElement !== L) O = O.parentElement;
+      var tas = k.bottom > L.getBoundingClientRect().bottom + 3 || [].some.call(L.children, function (e) { if (e === O) return false; var r = e.getBoundingClientRect(); return r.height > 4 && r.top > k.top + 20 && r.top < k.bottom - 3 && r.left < k.right - 4 && r.right > k.left + 4; });
+      if (!tas) return; var R = c.gridTemplateRows.split(" "); if (!R.length || R.some(function (x) { return !/^[\d.]+px$/.test(x); })) return;
+      L.style.setProperty("grid-template-rows", R.map(function (x) { return "minmax(" + x + ",auto)"; }).join(" "), "important"); L.style.setProperty("height", "auto", "important"); satG = w;
+    } catch (e) {} };
+    boy(); tema(); satir(); P.setInterval(function () { boy(); tema(); satir(); }, 1000); S.addEventListener("toggle", function () { boy(); satir(); }, true);
     if (MOD === "portfoy") try { /* paylaşılan linkle gelen: portföy hazır kopyada da hemen bulunur */
       var pq = new P.URLSearchParams(P.location.search).get("p"), pk = pq && /^[a-z0-9-]{2,40}$/.test(pq) ? S.querySelector('.pf-k[data-p="' + pq + '"]') : null;
       if (pk) { pk.classList.add("gelen"); var git = function () { if (pk.isConnected && P.scrollY < 40) P.scrollTo({ top: P.scrollY + pk.getBoundingClientRect().top - 90, behavior: "instant" }); }; P.setTimeout(git, 150); P.setTimeout(git, 900); }
