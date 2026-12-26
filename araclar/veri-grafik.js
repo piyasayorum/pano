@@ -7,6 +7,13 @@
   /* STANDART: her göstergede Türkçe adın altında İngilizce adı ve kısaltması, trend düğmesi, etken düğmeleri, üzerine gelince rakam, tepe ve dip yazıları */
   /* ETKEN: "şu an" düğmeleri. Büyüme son açıklanan veriden kendiliğinden değişir; ötekiler veri-uzun.json içindeki "durum" listesinden gelir (ok: ↑ ya da ↓, konunun kendi yönü). Kullanıcı kararı: renk yok, yazı ve ok var */
   var ETKEN = [], ESKI = [], TTAR = "";
+  /* 26 Aralık (kullanıcı): dokunmatikte açıklama kutusu bir dokunuşta açılır, bir dokunuşta kapanır; sayfa kaydırılırken açılmaz, parmak yana sürülünce rakamlar izlenir */
+  function dokun(S, ip, goster, gizle) {
+    var b = null; S.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return goster(e); b = { x: e.clientX, y: e.clientY, s: false }; });
+    S.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") return goster(e); if (!b) return; if (!b.s && Math.abs(e.clientX - b.x) < 10) return; b.s = true; goster(e); });
+    S.addEventListener("pointerup", function (e) { if (e.pointerType === "mouse" || !b) return; if (!b.s && Math.abs(e.clientY - b.y) < 10) { if (ip.style.visibility === "visible") gizle(); else goster(e); } b = null; });
+    S.addEventListener("pointercancel", function () { b = null; });
+  }
   function IYI() { return !ETKEN.some(function (q) { return q.kotu; }); }
   function etkenKur(J) { var q = J.durum || {}, b = B[B.length - 1], r = b.v >= 2.5 ? 1 : b.v >= 1 ? 2 : 3, ilk = J.buyume.v.length === B.length;
     ETKEN = [{}, { ad: r === 1 ? "Büyüme güçlü" : r === 2 ? "Büyüme zayıflıyor" : "Büyüme çok zayıf", ok: r === 1 ? "↑" : "↓", kotu: r > 1, y: "Son açıklanan büyüme yıllık %" + sy(b.v, 1) + ". " + (r === 1 ? "Ekonomi büyürken şirketler çalışanını kolay kolay bırakmaz. " + (ilk ? (q.buyumeNot || "") + " " : "") + "Veri zayıf gelirse bu düğme \"Büyüme zayıflıyor\" olur ve tahminimizi gözden geçiririz." : "Büyüme zayıf kalırsa şirketler işçi çıkarmaya başlayabilir. Bu durumda tahminimizi gözden geçiririz.") }].concat(q.etken || []); }
@@ -63,7 +70,7 @@
       var bb = D.b && B.find(function (z) { return z.t <= q.t && z.t1 > q.t; }), uu = D.u && U.find(function (z) { return z.t <= q.t && z.t1 > q.t; }), nn = D.u && N.find(function (z) { return z.t <= q.t && z.t1 > q.t; }); ip.innerHTML = JL ? ay(q.t) + (q.f ? " tahminimiz" : "") + "<b>" + sy(q.v, 2) + " milyon</b>" + (bb ? "İşe alma oranı: %" + sy(bb.v, 1) + "<br>" : "") + (uu ? "İşten çıkarma: " + sy(uu.v, 2) + " milyon" : "") : (q.f ? tarih(q.t) + " tahminimiz" : tarih(q.t) + " haftası") + "<b>" + sy(q.v) + " bin</b>" + (bb ? "Büyüme: %" + sy(bb.v, 1) + "<br>" : "") + (uu ? "Ücret artışı: %" + sy(uu.v, 1) + "<br>" : "") + (nn ? "Enflasyon: %" + sy(nn.v, 1) : ""); ip.style.visibility = "visible";
       var o = r.width / W, w = ip.offsetWidth, sol = xs * o + 14; if (sol + w > r.width) sol = xs * o - w - 14; ip.style.left = Math.max(0, sol) + "px"; ip.style.top = Math.max(0, Math.min(y * o - 20, r.height - ip.offsetHeight)) + "px"; }
     function gizle() { iz.setAttribute("visibility", "hidden"); ip.style.visibility = "hidden"; }
-    S.addEventListener("pointermove", goster); S.addEventListener("pointerdown", goster); S.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") gizle(); });
+    dokun(S, ip, goster, function () { iz.setAttribute("visibility", "hidden"); ip.style.visibility = "hidden"; }); S.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") gizle(); });
     kap.querySelectorAll("[data-e]").forEach(function (b) { b.onclick = function () { var k = +b.dataset.e; D.c = D.c === k ? -1 : k; ciz(); odak(kap, '[data-e="' + k + '"]'); }; }); kap.querySelectorAll("[data-k]").forEach(function (b) { b.onchange = function () { D[b.dataset.k] = b.checked; ciz(); odak(kap, '[data-k="' + b.dataset.k + '"]'); }; });
     var by = kap.querySelector(".by"); if (by) by.onclick = buyut; S.addEventListener("click", function (e) { e.stopPropagation(); if (!buyuk && FARE) buyut(); });
   }

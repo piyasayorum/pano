@@ -22,6 +22,13 @@
   var q = function (s) { return kok.querySelector(s); };
   /* v3: üyenin son gördüğü simülasyon kendi cihazında saklanır. Sayfa onunla hemen açılır, yenisi arkada gelir. Çıkış yapınca ya da üyelik silinince kopya da silinir. */
   var SAK = "py_sim_kopya", TAZE = 7 * 864e5;
+  /* 26 Aralık (kullanıcı): dokunmatikte açıklama kutusu bir dokunuşta açılır, bir dokunuşta kapanır; sayfa kaydırılırken açılmaz, parmak yana sürülünce rakamlar izlenir */
+  function dokun(S, ip, goster, gizle) {
+    var b = null; S.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return goster(e); b = { x: e.clientX, y: e.clientY, s: false }; });
+    S.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") return goster(e); if (!b) return; if (!b.s && Math.abs(e.clientX - b.x) < 10) return; b.s = true; goster(e); });
+    S.addEventListener("pointerup", function (e) { if (e.pointerType === "mouse" || !b) return; if (!b.s && Math.abs(e.clientY - b.y) < 10) { if (ip.style.visibility === "visible") gizle(); else goster(e); } b = null; });
+    S.addEventListener("pointercancel", function () { b = null; });
+  }
   function sakla() { try { if (veri && !window.PY_SIM_ONIZLEME && localStorage.getItem("py_uye")) localStorage.setItem(SAK, JSON.stringify({ z: Date.now(), v: veri, T: TAK, G: GEC, R: RAK, U: UZ })); } catch (x) {} }
   function kopya() { try { var o = JSON.parse(localStorage.getItem(SAK) || "null"); return o && Date.now() - o.z < TAZE && o.v && o.v.Ayar && o.v.Veriler && o.v.Fiyatlar ? o : null; } catch (x) { return null; } }
   function jeton(v) { try { if (v === undefined) return localStorage.getItem("py_uye"); if (v) localStorage.setItem("py_uye", v); else { localStorage.removeItem("py_uye"); localStorage.removeItem(SAK); } } catch (x) {} return null; }
@@ -162,7 +169,7 @@
     var sv = kap.querySelector(".cz svg"), iz2 = kap.querySelector(".iz"), ip = kap.querySelector(".ip"), L = W < 560 ? 30 : 40, R = W < 560 ? 10 : 18, k0 = no("2026-01"), k1 = no("2028-12");
     function goster(v) { var r = sv.getBoundingClientRect(), z = r.width / W, k = Math.max(k0, Math.min(k1, k0 + Math.round(((v.clientX - r.left) / z - L) / ((W - L - R) / (k1 - k0))))), x = L + (k - k0) * (W - L - R) / (k1 - k0), h = ""; CZ.forEach(function (c) { if (!GOR[c[0]]) return; var q = o[c[0]].L.filter(function (a) { return a.k === k; })[0]; h += '<span><i style="background:var(' + c[2] + ')"></i>' + c[1] + ": <b>" + (!q || q.v == null ? "açıklanmadı" : yuz(q.y, c[0] === "fed" ? 2 : 1)) + "</b>" + (q && q.v != null && Math.abs(q.y - q.v) > .04 ? " <small>(olaysız " + yuz(q.v, c[0] === "fed" ? 2 : 1) + ")</small>" : "") + "</span>"; });
       iz2.setAttribute("x1", x); iz2.setAttribute("x2", x); iz2.setAttribute("visibility", "visible"); ip.innerHTML = "<strong>" + ayAd(k) + (k > o.cpi.sg ? " · tahmin" : "") + "</strong>" + h; ip.style.visibility = "visible"; var w = ip.offsetWidth, s = x * z + 12; if (s + w > r.width) s = x * z - w - 12; ip.style.left = Math.max(0, s) + "px"; }
-    sv.addEventListener("pointermove", goster); sv.addEventListener("pointerdown", goster); sv.addEventListener("pointerleave", function (v) { if (v.pointerType === "mouse") { iz2.setAttribute("visibility", "hidden"); ip.style.visibility = "hidden"; } });
+    dokun(sv, ip, goster, function () { iz2.setAttribute("visibility", "hidden"); ip.style.visibility = "hidden"; }); sv.addEventListener("pointerleave", function (v) { if (v.pointerType === "mouse") { iz2.setAttribute("visibility", "hidden"); ip.style.visibility = "hidden"; } });
     var by = kap.querySelector(".by"); if (by) by.onclick = simBuyut;
   }
   function simCiz() { var g = q("#smG"); if (!g) return; var W = Math.max(280, g.clientWidth - (g.clientWidth < 560 ? 26 : 38)); simKur(g, W, W < 560 ? 330 : 400, false); g.className = g.innerHTML ? "sg" : ""; }
