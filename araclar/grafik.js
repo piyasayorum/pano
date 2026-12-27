@@ -14,7 +14,7 @@
   };
   var OYN = { ndx: 1, spx: .8, gold: 1, silver: 1.3, us10y: 1.5, dxy: .5, btc: 2.5, oil: 1.8, gram: 1 }; // panodaki oynaklık katsayıları
   var sc = document.currentScript, V = (sc.getAttribute("data-v") || "ndx").toLowerCase(), C = CFG[V];
-  if (!C) C = { hisse: V.toUpperCase(), ad: sc.getAttribute("data-ad") || V.toUpperCase(), dec: 2, on: "$" }; // hisse senedi (Hisseler sekmesi)
+  if (!C) C = { hisse: V.toUpperCase(), ad: sc.getAttribute("data-ad") || V.toUpperCase(), dec: sc.getAttribute("data-dec") ? +sc.getAttribute("data-dec") : 2, on: "$" }; // hisse senedi (Hisseler sekmesi)
   var GUN = +(sc.getAttribute("data-gun") || 23);
   var el = document.getElementById("gr") || (function () { var d = document.createElement("div"); d.id = "gr"; sc.parentNode.insertBefore(d, sc); return d; })();
   try { var cs = document.createElement("meta"); cs.name = "color-scheme"; cs.content = "dark"; document.head.appendChild(cs); var tm = function (t) { document.documentElement.classList.toggle("acik", t === "acik"); cs.content = t === "acik" ? "light" : "dark"; }; tm(localStorage.getItem("py_tema")); window.addEventListener("message", function (e) { if (e.data && e.data.pyTema) tm(e.data.pyTema); }); } catch (e) {}
