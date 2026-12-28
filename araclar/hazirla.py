@@ -10,7 +10,7 @@ CIKTI = os.path.join(KOK, "hazir", "ana.json")
 ADRES = "https://piyasayorum.com/hazirla?tam=1"
 HAZIR = {
   "vitrin": "document.querySelectorAll('#miniKart .vt-k.ileri').length >= 16",
-  "bolumler": "document.querySelectorAll('#miniKart .bo-pf-s').length >= 6 && document.querySelectorAll('#miniKart .bo-hs-s').length === 3 && !document.querySelector('#miniKart .bo-yuk')",
+  "bolumler": "document.querySelectorAll('#miniKart .bo-pf-s').length >= 6 && document.querySelectorAll('#miniKart .bo-hs-s').length >= 3 && !document.querySelector('#miniKart .bo-yuk')",
   "dortlu": "[...document.querySelectorAll('#miniKart .db-c')].filter(e => e.textContent.trim()).length === 4",
   "portfoy": "document.querySelectorAll('#miniKart .pf-k').length >= 5 && !!document.querySelector('#miniKart .pf-svg') && !document.querySelector('#miniKart .pf-yuk')",
 }
