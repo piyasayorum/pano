@@ -1,6 +1,6 @@
 {
  "ndx": {
-  "guncelleme": "2026-12-25",
+  "guncelleme": "2026-12-28",
   "yazi": {
    "baslik": "Nasdaq 100 Haftalık Analiz (21–25 Aralık 2026): Yükselen Dip ve Tepe, Noel Rallisi mi Kalıcı Yükseliş mi?",
    "hafta": "21–25 Aralık 2026",
@@ -13,18 +13,18 @@
    "not": "25.000, Kasım'daki çift dip ve ana destek. 29.000, 30 Ekim'de onaylanan omuz-baş-omuz (OBO) formasyonunun geçersiz kalacağı seviye; üzerindeki kapanışlar yeni zirve denemelerini başlatır."
   },
   "haftalik": {
-   "destek": "27.450 · 26.500",
-   "direnc": "28.450 · 28.800",
-   "not": "Endeks Cuma'yı 99 barlık ortalamanın üzerinde, 27.826'dan kapattı. 28.800, 4 saatlik grafikte 200 barlık ortalama (yaklaşık son 5 ay). 27.450 Pazartesi için izlediğimiz gün içi destek, 26.500 ara destek."
+   "destek": "27.550 · 27.300",
+   "direnc": "28.050 · 28.800",
+   "not": "Fiyat 27.300–28.050 arasında sıkışmış durumda. 28.050 aşılırsa 28.800, ardından 29.000 gündeme gelebilir. 27.300 kırılırsa düşüş büyüyebilir."
   },
   "beklenti": {
-   "baslik": "Hafta yükselişle bitti, siyasi risk yüksek",
+   "baslik": "İki belirsizlikle başlıyoruz: Çin ve İran",
    "ikon": "⛅",
-   "metin": "Haftalık tahminimiz 28.240 (+%1,5) idi. Cuma Noel tatili olduğu için hafta Perşembe kapanışıyla bitti: 28.004 (+%0,6). Yükseliş tahminimiz gerçekleşti, hedefe 236 puan kaldı; başarı oranımız %91. ⚠️ Siyasi risk: Trump 24 Aralık'ta, Çin'e çip satışını kısıtlayan yasayı imzalayacağını, veto etmeyeceğini söyledi. İmza henüz atılmadı; Çin karşılık vermekle tehdit ediyor. İmza gelirse çip hisseleri baskı altında kalabilir ve 27.450 desteği test edilebilir."
+   "metin": "Hafta sonu hedefimiz 28.200 (24 Aralık kapanışı 28.004, +%0,7). Piyasa belirsizliği sevmez ve bu hafta iki tane var. Çin: Trump çip yasasını imzalamayacağını, ama yürürlüğe girmesine izin vereceğini söyledi; Çin'in vereceği cevap satış getirebilir. İran: ABD doğrudan görüşme önerdi, İran henüz cevap vermedi. Yılın son haftasında işlem az olduğu için haberler fiyatı sert oynatabilir."
   },
   "sss": {
-   "ne_olur": "21–25 Aralık kısa bir tatil haftası: Perşembe borsa TSİ 21:00'de erken kapanıyor, Cuma Noel nedeniyle kapalı. Endeks Cuma'yı 27.826'dan kapattı; 4 saatlik grafikte W yapısı var. Çarşamba 16:30'daki çekirdek PCE enflasyonu ve 10 yıllık faizin %5,05–5,06 bölgesi yönü belirleyecek. Haftalık tahminimiz 28.240; 28.800 ilk direnç, 26.500 ara destek.",
-   "ne_kadar": "Güncel tabloda yukarıda 28.450 ve 28.800, aşağıda 27.450 ve 26.500 izlediğimiz seviyeler. 29.000 üzerindeki kapanışlar boğa senaryosunu ve yeni zirve denemelerini başlatır. Fed'in Ocak'ta faiz artırması büyük ölçüde fiyatlanmış durumda; faizler %5,06–5,07'nin üzerine çıkarsa hisselerde stres artabilir."
+   "ne_olur": "28 Aralık–1 Ocak kısa bir hafta: Cuma ABD borsaları kapalı. Çarşamba 22:00'de Fed tutanakları, Perşembe 16:30'da işsizlik başvuruları var. Asıl belirleyici, Çin'in çip yasasına vereceği cevap ve İran haberleri olabilir. Haftalık tahminimiz 28.200.",
+   "ne_kadar": "Yukarıda 28.050 ve 28.800, aşağıda 27.550 ve 27.300 izlediğimiz seviyeler. 29.000 üzerindeki kapanışlar yükselişi güçlendirebilir. 27.300 altındaki kapanışlar 25.814 dolayındaki ana desteği gündeme getirebilir. 10 yıllık getiri %5,10'a yaklaşırsa hisselerde baskı artabilir."
   },
   "sorular": {
    "ne_olur": "Nasdaq borsası önümüzdeki hafta ne olur?",
