@@ -241,6 +241,7 @@
   /* 29 Aralık: (1) telefonda yazının arkasında durması gereken boş kutular alt alta diziliyordu, gizlenir. (2) Renk düzeni yazılmamış gömülü kutular koyu temada beyaz zemin alıyor, açık renkli yazı okunmuyordu; sayfanın düzeni kutuya da yazılır */
   (function () { var t = document.createElement("style"); t.textContent = "@media(max-width:600px){#sikca-sorulan-sorular .layout-element:has(>.grid-card:empty),#guidelines .layout-element:has(>.grid-card:empty){display:none!important}}"; document.head.appendChild(t); })();
   function sema() { var m = document.querySelector('meta[name="color-scheme"]'); if (!m) return; [].forEach.call(document.querySelectorAll("iframe"), function (f) { try { var d = f.contentDocument; if (!d || !d.head || !d.body || !d.body.children.length) return; var k = d.querySelector('meta[name="color-scheme"]'); if (!k) { k = d.createElement("meta"); k.name = "color-scheme"; k.setAttribute("data-py", "1"); k.content = m.content; d.head.appendChild(k); } else if (k.getAttribute("data-py") && k.content !== m.content) k.content = m.content; } catch (e) {} }); }
+  document.addEventListener("load", function (e) { if (e.target && e.target.tagName === "IFRAME") sema(); }, true); /* sayfa kaydırıldıkça geç yüklenen kutular */
   function basla() { kur(); ortak(); sema(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
   [1500, 3500, 7000, 12000].forEach(function (t) { setTimeout(basla, t); });
