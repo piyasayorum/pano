@@ -238,7 +238,10 @@
   setTimeout(tebrik, 5000); window.addEventListener("storage", function (e) { if (e.key === "py_uye_kart") setTimeout(tebrik, 1500); });
   window.pyBalina = { gez: function () { var o = oku(); if (o) gez(o); }, tur: tur };
   setTimeout(selam, 3000); window.addEventListener("storage", function (e) { if (e.key === "py_uye_kart") setTimeout(selam, 1500); }); setInterval(tur, 18e4); setTimeout(tur, 45e3);
-  function basla() { kur(); ortak(); }
+  /* 29 Aralık: (1) telefonda yazının arkasında durması gereken boş kutular alt alta diziliyordu, gizlenir. (2) Renk düzeni yazılmamış gömülü kutular koyu temada beyaz zemin alıyor, açık renkli yazı okunmuyordu; sayfanın düzeni kutuya da yazılır */
+  (function () { var t = document.createElement("style"); t.textContent = "@media(max-width:600px){#sikca-sorulan-sorular .layout-element:has(>.grid-card:empty),#guidelines .layout-element:has(>.grid-card:empty){display:none!important}}"; document.head.appendChild(t); })();
+  function sema() { var m = document.querySelector('meta[name="color-scheme"]'); if (!m) return; [].forEach.call(document.querySelectorAll("iframe"), function (f) { try { var d = f.contentDocument; if (!d || !d.head || !d.body || !d.body.children.length) return; var k = d.querySelector('meta[name="color-scheme"]'); if (!k) { k = d.createElement("meta"); k.name = "color-scheme"; k.setAttribute("data-py", "1"); k.content = m.content; d.head.appendChild(k); } else if (k.getAttribute("data-py") && k.content !== m.content) k.content = m.content; } catch (e) {} }); }
+  function basla() { kur(); ortak(); sema(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
   [1500, 3500, 7000, 12000].forEach(function (t) { setTimeout(basla, t); });
 })();
