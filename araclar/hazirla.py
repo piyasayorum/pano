@@ -71,7 +71,29 @@ def nabiz_hafta():
   sinir = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=15)).strftime("%Y-%m-%d")
   o = {"g": [G[k] for k in sorted(G) if k >= sinir], "n": [N[k] for k in sorted(N) if k >= sinir], "vix": {k: V[k] for k in sorted(V) if k >= sinir}}
   json.dump(o, open(yol, "w", encoding="utf-8"), separators=(",", ":")); print("nabizhafta", len(o["g"]), len(o["n"]), o["vix"])
+def balina_gecmis():
+  """30 Aralik (kullanici): balinalarin yukselis payi. "Balinalar" sekmesi yalniz son olcumu tutar; her calismada burada biriktirilir -> hazir/k/balina.json (60 gun). Site ve alarm.js okur."""
+  import csv, io, urllib.request
+  yol = os.path.join(KOK, "hazir", "k", "balina.json")
+  o = json.load(open(yol, encoding="utf-8")) # okunamazsa hata verir: eski kayit ezilmez
+  R = csv.reader(io.StringIO(urllib.request.urlopen("https://docs.google.com/spreadsheets/d/1NNWuWoloRnfT0Cb15yoi-6WQwolKv03jHlMxRFu1UnY/gviz/tq?tqx=out:csv&headers=0&sheet=Balinalar", timeout=30).read().decode("utf-8")))
+  H, HZ, tl, ts, tn = {"AAPL", "NVDA", "MSFT", "GOOGL", "AMZN", "META", "AVGO", "TSLA", "ANT", "SPCX"}, "", 0, 0, 0; Y = {}
+  for r in R:
+    if len(r) < 5 or not re.match(r"^\d{4}-\d\d-\d\d \d\d:\d\d", r[4]): continue
+    try: p, l, k = float(r[1]), float(r[2]), float(r[3])
+    except ValueError: continue
+    Y[r[0]] = [r[4][:16], round(p)]; HZ = max(HZ, r[4][:16])
+    if r[0] in H: tl += l; ts += k; tn += 1
+  if tn >= 3: Y["HISSE"] = [HZ, round(100 * tl / (tl + ts))]
+  sinir = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=60)).strftime("%Y-%m-%d")
+  for k, v in Y.items():
+    L = [x for x in o.get(k, []) if x[0] >= sinir]
+    if not L or v[0] > L[-1][0]: L.append(v)
+    o[k] = L
+  json.dump(o, open(yol, "w", encoding="utf-8"), separators=(",", ":")); print("balina", {k: len(v) for k, v in o.items()})
 async def main():
+  try: balina_gecmis()
+  except Exception as e: print("BALINA GECMISI ALINAMADI", str(e)[:150])
   try: nabiz_hafta()
   except Exception as e: print('NABIZHAFTA ALINAMADI', str(e)[:150])
   sonuc = {}
@@ -196,6 +218,10 @@ async def main():
         try: await sf.close()
         except Exception: pass
     await asyncio.gather(*[ayri(*x) for x in AYRI])
+    try: # 30 Aralik: kosede tutulan kucuk pencere (kose.js) icin bugunku hava: {"Bitcoin": ["\u2600\ufe0f", "37\u00b0", "beklenti"]}
+      hv = {re.sub("&amp;", "&", m[2].strip()): [m[0].strip(), re.sub(r"<[^>]+>", "", m[1]).strip()] for m in re.findall(r'<span class="ik">([^<]+)</span><span class="dr">(.*?)</span></div><div class="ad">([^<]+)</div>', sonuc["vitrin"]["html"], re.S)}
+      if hv: rakam["hava"] = hv
+    except Exception as e: print("hava", str(e)[:100])
     json.dump(rakam, open(os.path.join(KD, "rakam.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     json.dump(ydk, open(yol, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

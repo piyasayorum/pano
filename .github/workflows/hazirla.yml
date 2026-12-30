@@ -1,7 +1,7 @@
 name: Ana sayfa hafif kopya
 on:
   schedule: # UTC; Türkiye saati = UTC+3
-    - cron: "12 21 * * *"  # 00:12 yeni gün
+    - cron: "24 21 * * *"  # 00:24 yeni gün (balina ölçümü 00:17)
     - cron: "22 5 * * *"   # 08:22 sabah (olasılıklar 08:00'de yenilenir)
     - cron: "17 10 * * *"  # 13:17
     - cron: "42 14 * * 1-5" # 17:42 ABD açılışı sonrası
