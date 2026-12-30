@@ -218,7 +218,7 @@
     oyn(im, [{ transform: X(0, 1) }, { transform: X(-w, 1) }], 1900, "ease-in").then(function () { return bek(500); }).then(function () { return oyn(im, [{ transform: X(-w, -1) }, { transform: X(0, -1) }], 2100, "ease-out"); }).then(function () { return oyn(im, [{ transform: X(0, -1) }, { transform: X(0, 0) }], 200); }).then(function () { return oyn(g, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 260); })
       .then(function () { return bek(700); }).then(function () { kirp(g); return bek(1500); }).then(function () { kirp(g); return bek(700); }).then(function () { return oyn(g, [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], 200); }).then(function () { return oyn(im, [{ transform: X(0, 0) }, { transform: X(0, 1) }], 240); }).catch(function () {}).then(function () { g.remove(); im.getAnimations().forEach(function (a) { a.cancel(); }); delete k.dataset.t; });
   }
-  function selam() { var o = oku(); if (!o || window.top !== window) return; try { if (Date.now() - (+localStorage.getItem("py_bal_gez2") || 0) < 216e5) return; if (az() || document.hidden) return; localStorage.setItem("py_bal_gez2", Date.now()); } catch (e) { return; } gez(o); }
+  function selam() { var o = oku(); if (!o || window.top !== window) return; try { if ((JSON.parse(localStorage.getItem("py_alarm") || "null") || {}).S === "kapali") return; } catch (e) {} try { if (Date.now() - (+localStorage.getItem("py_bal_gez2") || 0) < 216e5) return; if (az() || document.hidden) return; localStorage.setItem("py_bal_gez2", Date.now()); } catch (e) { return; } gez(o); }
   /* 26 Aralık (v590, kullanıcı): HAFTANIN TEBRİĞİ. Haftanın Analisti ile haftayı önde bitirenler, sitenin hangi sayfasında olurlarsa olsunlar haftada bir kez görür. Liste basari.json "t" alanından gelir (hazirla.py) */
   function tebrik() {
     if (window.top !== window || document.hidden) return; var rz = "", D = function (t) { return String(t || "").trim().toLocaleLowerCase("tr-TR"); };
@@ -245,4 +245,7 @@
   function basla() { kur(); ortak(); sema(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
   [1500, 3500, 7000, 12000].forEach(function (t) { setTimeout(basla, t); });
+  /* 30 Aralık: balina alarmı ayrı dosyadadır; sayfa açıldıktan sonra yüklenir, yüklenmezse sayfa etkilenmez */
+  function alarmYukle() { setTimeout(function () { if (document.getElementById("pyAlarm")) return; var s = document.createElement("script"); s.async = true; s.src = "https://piyasayorum.github.io/pano/araclar/alarm.js?t=" + Math.floor(Date.now() / 6e5); document.head.appendChild(s); }, 1200); }
+  if (document.readyState === "complete") alarmYukle(); else window.addEventListener("load", alarmYukle);
 })();

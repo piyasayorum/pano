@@ -52,7 +52,7 @@ TOPLA = r"""() => { // kullanilan stil kurallarini ayiklar, golge kutuya (shadow
   const b = getComputedStyle(document.body); return { css: `:host{display:block!important;color-scheme:dark;font-family:${b.fontFamily};line-height:${b.lineHeight};color:${b.color};text-align:left}` + css };
 }"""
 def nabiz_hafta():
-  """24 Aralik: nabiz grafiginin 5 gunluk hali. Google sekmeleri 15 dakikalik mumlarin yalniz son gunlerini tutar; burada biriktirilir -> hazir/k/nabizhafta.json (son 11 gun)"""
+  """24 Aralik: nabiz grafiginin 5 gunluk hali. Google sekmeleri 15 dakikalik mumlarin yalniz son gunlerini tutar; burada biriktirilir -> hazir/k/nabizhafta.json (son 15 gun; 30 Aralik: gecen haftanin nabiz ortalamasi hafta sonunda da eksiksiz olsun)"""
   import csv, io, urllib.request
   yol = os.path.join(KOK, "hazir", "k", "nabizhafta.json")
   try: o = json.load(open(yol, encoding="utf-8"))
@@ -68,7 +68,7 @@ def nabiz_hafta():
     if re.match(r"^\d{4}-\d\d-\d\d \d\d:\d\d", r[0]) and all((say(x) or 0) > 0 for x in r[1:5]): N[r[0]] = [r[0]] + [say(x) for x in r[1:5]]
   for r in oku("Nabiz"):
     if r[0] == "VIX" and (say(r[3]) or 0) > 5: V[r[2][:10]] = say(r[3])
-  sinir = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=11)).strftime("%Y-%m-%d")
+  sinir = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=15)).strftime("%Y-%m-%d")
   o = {"g": [G[k] for k in sorted(G) if k >= sinir], "n": [N[k] for k in sorted(N) if k >= sinir], "vix": {k: V[k] for k in sorted(V) if k >= sinir}}
   json.dump(o, open(yol, "w", encoding="utf-8"), separators=(",", ":")); print("nabizhafta", len(o["g"]), len(o["n"]), o["vix"])
 async def main():
