@@ -82,9 +82,9 @@ def balina_gecmis():
     if len(r) < 5 or not re.match(r"^\d{4}-\d\d-\d\d \d\d:\d\d", r[4]): continue
     try: p, l, k = float(r[1]), float(r[2]), float(r[3])
     except ValueError: continue
-    Y[r[0]] = [r[4][:16], round(p)]; HZ = max(HZ, r[4][:16])
+    Y[r[0]] = [r[4][:16], round(p)] + ([round(100 * l / (l + k), 1)] if l + k > 0 else []); HZ = max(HZ, r[4][:16])
     if r[0] in H: tl += l; ts += k; tn += 1
-  if tn >= 3: Y["HISSE"] = [HZ, round(100 * tl / (tl + ts))]
+  if tn >= 3: Y["HISSE"] = [HZ, round(100 * tl / (tl + ts)), round(100 * tl / (tl + ts), 1)]
   sinir = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=60)).strftime("%Y-%m-%d")
   for k, v in Y.items():
     L = [x for x in o.get(k, []) if x[0] >= sinir]
