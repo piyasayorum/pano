@@ -125,10 +125,11 @@ async def main():
         await sf.evaluate("() => { pfParaSec('usd'); pfDonemSec('h'); renderMini(); }")
       html = await sf.evaluate("() => document.getElementById('miniKart').innerHTML")
       stil = await sf.evaluate(TOPLA)
-      temiz = lambda h: re.sub(r'onclick="pfParaSec\(\'(\w+)\'\)"', r'data-para="\1"', re.sub(r'onclick="pfDonemSec\(\'(\w+)\'\)"', r'data-don="\1"', h))
+      temiz = lambda h: re.sub(r'onclick="pfParaSec\(\'(\w+)\'\)"', r'data-para="\1"', re.sub(r'onclick="pfDonemSec\(\'(\w+)\'\)"', r'data-don="\1"', re.sub(r'onclick="bo3(?:Sec|Grafik)\(\'(\w+)\'\)"', r'data-b3="\1"', h)))
       if mod == "portfoy": html = re.sub(r' on\w+="[^"]*"', "", html) # tiklamalar canli surum yerine gecince calisir
       sonuc[mod] = {"html": temiz(html), "css": stil["css"]}
       if mod in ("vitrin", "bolumler"): sonuc[mod]["ycss"] = yazi_css(mod, stil["css"]) # ana sayfada duz yazi olarak duran bolumler (araclar/veri.js tazeler)
+      if mod == "bolumler": sonuc[mod]["b3"] = await sf.evaluate("() => Object.fromEntries(PF_SECIM.map(p => [p.k, bo3PenL(p.k)]))") # uc portfoyun grafik penceresi (veri.js acar)
       if mod == "portfoy": sonuc[mod]["canli"] = ".pf-svg" # canli surumde bu gorununce kopya yerini ona birakir
       # emniyet: kopya, asliyla ayni boyda gorunmuyorsa (stil bozulduysa) yayina cikmaz; eski saglam kopya kalir
       asil = await sf.evaluate("() => Math.round(document.getElementById('miniKart').getBoundingClientRect().height)")
