@@ -30,4 +30,4 @@ jobs:
           git config user.email "piyasayorum@users.noreply.github.com"
           git add hazir
           git commit -qm "piyasayorum" || exit 0
-          git pull -q --rebase && git push
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push && exit 0; sleep 5; done; exit 1
