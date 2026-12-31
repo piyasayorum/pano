@@ -9,8 +9,7 @@ PANO = open(os.path.join(KOK, "index.html"), encoding="utf-8").read()
 CIKTI = os.path.join(KOK, "hazir", "ana.json")
 ADRES = "https://piyasayorum.com/hazirla?tam=1"
 HAZIR = {
-  "vitrin": "document.querySelectorAll('#miniKart .vt-k.ileri').length >= 16",
-  "bolumler": "document.querySelectorAll('#miniKart .bo-hs-s').length >= 3 && !document.querySelector('#miniKart .bo-yuk')",
+  "vitrin": "document.querySelectorAll('#miniKart .vt-k.ileri').length >= 16 && !document.querySelector('#miniKart .gh-bek')", # v667: gecmis haftalar da yuklenmis olsun
   "dortlu": "[...document.querySelectorAll('#miniKart .db-c')].filter(e => e.textContent.trim()).length === 4",
 }
 # 26 Aralik: cuma kapanisindan yeni haftanin tahmini yazilana kadar kartlarda "Beklenti yakinda" yazar; is durmasin, kopya canlidaki gibi alinir (karne rozeti = veriler geldi)
@@ -120,7 +119,7 @@ async def main():
       stil = await sf.evaluate(TOPLA)
       temiz = lambda h: h
       sonuc[mod] = {"html": temiz(html), "css": stil["css"]}
-      if mod in ("vitrin", "bolumler"): sonuc[mod]["ycss"] = yazi_css(mod, stil["css"]) # ana sayfada duz yazi olarak duran bolumler (araclar/veri.js tazeler)
+      if mod == "vitrin": sonuc[mod]["ycss"] = yazi_css(mod, stil["css"]) # ana sayfada duz yazi olarak duran bolumler (araclar/veri.js tazeler)
       # emniyet: kopya, asliyla ayni boyda gorunmuyorsa (stil bozulduysa) yayina cikmaz; eski saglam kopya kalir
       asil = await sf.evaluate("() => Math.round(document.getElementById('miniKart').getBoundingClientRect().height)")
       dn = await ctx.new_page(); await dn.set_content("<body style='margin:0'><div id='k'></div></body>")
@@ -188,12 +187,7 @@ async def main():
                 try: tb = await sf.evaluate("() => haftaTebrik()")
                 except Exception as e: tb = None; print("tebrik", str(e)[:120])
                 tb = tb or (json.load(open(by, encoding="utf-8")).get("t") if os.path.exists(by) else None)
-                ek = {} # 26 Aralık: haftanın varlık birincileri (y) ve onaylanmış üye yorumları (m); okunamazsa eskisi kalır
-                for an, ks in (("y", "() => haftaBirinci()"), ("m", "() => yhCek()")):
-                  try: ek[an] = await sf.evaluate(ks)
-                  except Exception as e: ek[an] = None; print("yorum hakki", an, str(e)[:120])
-                  if ek[an] is None: ek[an] = json.load(open(by, encoding="utf-8")).get(an) if os.path.exists(by) else None
-                json.dump({"h": dict(sorted(eh.items())), "t": tb, "y": ek["y"], "m": ek["m"]}, open(by, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("basari", len(eh), "hafta")
+                json.dump({"h": dict(sorted(eh.items())), "t": tb}, open(by, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("basari", len(eh), "hafta")
             except Exception as e: print("basari okunamadi", str(e)[:200])
           if mod == "hisse":
             try: # 26 Aralık: aylık hisse tahmini ilk yazıldığı günün tarihi ve fiyatıyla saklanır; hedef kaynağı (q) değişmedikçe ellenmez
