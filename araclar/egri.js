@@ -61,7 +61,7 @@
         (kim === "kısa vade" ? (d2 > 0 ? "2 yıllık faiz Fed'in faiz artırımı beklentisini yansıtır; daralma büyüme korkusundan çok \"Fed uzun süre sıkı kalacak\" beklentisinden geliyor." : "2 yıllık faiz düşüyor; piyasa Fed'den gevşeme bekliyor.")
           : (d10 < 0 ? "uzun vadeli faizin düşmesi daha çok büyüme ve enflasyon beklentisinin zayıfladığına işaret eder." : "uzun vadeli faizin yükselmesi enflasyon ve borçlanma kaygısına işaret eder."));
       var c3 = son.f3 === null ? "" : "10 yıllık − 3 aylık farkı " + bp(son.f3) + ". New York Fed'in resesyon modeli bu farka bakar; " +
-        (son.f3 >= 0 ? "pozitif olduğu sürece klasik resesyon sinyali yok." : "negatife geçmesi tarihsel olarak resesyonun habercisi olmuştur.");
+        (son.f3 >= 0 ? "pozitif olduğu sürece klasik resesyon uyarısı yok." : "negatife geçmesi tarihsel olarak resesyonun habercisi olmuştur.");
       var c4 = son.f < 0 ? "Eğri ters döndü: kısa vadeli faiz uzun vadeliden yüksek. Tarihte bu durum çoğu zaman 6–18 ay içinde resesyondan önce görüldü, ama 2022–2024'teki uzun ters dönüş resesyonsuz geçti." :
         son.f < 25 ? "İzlenecek soru: fark sıfırın altına geçecek mi? Beklentiden yüksek bir enflasyon verisi Fed'in artırım beklentisini güçlendirir ve eğriyi tersine dönme sınırına itebilir." :
         "Eğri pozitif ve rahat; piyasa ileride faiz indirimi ve büyüme bekliyor.";

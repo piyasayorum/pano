@@ -10,9 +10,8 @@ CIKTI = os.path.join(KOK, "hazir", "ana.json")
 ADRES = "https://piyasayorum.com/hazirla?tam=1"
 HAZIR = {
   "vitrin": "document.querySelectorAll('#miniKart .vt-k.ileri').length >= 16",
-  "bolumler": "document.querySelectorAll('#miniKart .bo-pf-s').length >= 6 && document.querySelectorAll('#miniKart .bo-hs-s').length >= 3 && !document.querySelector('#miniKart .bo-yuk')",
+  "bolumler": "document.querySelectorAll('#miniKart .bo-hs-s').length >= 3 && !document.querySelector('#miniKart .bo-yuk')",
   "dortlu": "[...document.querySelectorAll('#miniKart .db-c')].filter(e => e.textContent.trim()).length === 4",
-  "portfoy": "document.querySelectorAll('#miniKart .pf-k').length >= 5 && !!document.querySelector('#miniKart .pf-svg') && !document.querySelector('#miniKart .pf-yuk')",
 }
 # 26 Aralik: cuma kapanisindan yeni haftanin tahmini yazilana kadar kartlarda "Beklenti yakinda" yazar; is durmasin, kopya canlidaki gibi alinir (karne rozeti = veriler geldi)
 GEVSEK = {"vitrin": "document.querySelectorAll('#miniKart .vt-k').length >= 16 && !!document.querySelector('#miniKart .vt-karne') && !/kleniyor/.test(document.querySelector('#miniKart').innerText)"}
@@ -31,8 +30,8 @@ _T = "document.querySelectorAll('td .day-card, td').length > 6 && !!document.que
 _P = {"ndx": "nasdaq-us-tech-100", "spx": "sp-500-endeksi-yorum", "gold": "ons-altin-yorum", "gram": "gram-altin-yorum", "silver": "gumus-yorum", "btc": "bitcoin-yorum", "dxy": "dolar-endeksi-dxy", "us10y": "abd-tahvilleri", "oil": "petrol-brent-and-wti"}
 AYRI = [("kart-" + k, "kart", v, f"{_K if k != 'gram' else _K.replace(_AY, '')} && {_KH}", ".mk-gun") for k, v in _P.items()]
 AYRI += [("lig-" + k, "lig", v, _L, "div") for k, v in _P.items()]
-AYRI += [("krsen", "krsen", "bitcoin-yorum", "document.querySelectorAll('#miniKart table tr').length >= 4 && !!document.querySelector('#miniKart .sg-svg')", "table"), ("kripto", "kripto", "bitcoin-yorum", "document.querySelectorAll('#miniKart table tr').length >= 0 && document.querySelector('#miniKart').innerText.length > 2500 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)", "svg")]
-AYRI += [("kripto-" + k.lower(), f"kripto:{k}/USD", v, "document.querySelector('#miniKart').innerText.length > 900 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)", "table") for k, v in {"ETH": "ethereum-yorum", "XRP": "xrp-yorum", "BNB": "bnb-yorum", "SOL": "solana-yorum", "TRX": "tron-yorum", "ADA": "cardano-yorum", "ZEC": "zcash-yorum"}.items()]
+AYRI += [("krsen", "krsen", "bitcoin-yorum", "document.querySelectorAll('#miniKart table tr').length >= 4 && !!document.querySelector('#miniKart .sg-svg')", "table"), ("kripto", "kripto", "bitcoin-yorum", "document.querySelectorAll('#miniKart table tr').length >= 0 && document.querySelector('#miniKart').innerText.length > 500 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)", ".kr-k")]
+AYRI += [("kripto-" + k.lower(), f"kripto:{k}/USD", v, "document.querySelector('#miniKart').innerText.length > 500 && !/kleniyor/.test(document.querySelector('#miniKart').innerText)", "table") for k, v in {"ETH": "ethereum-yorum", "XRP": "xrp-yorum", "BNB": "bnb-yorum", "SOL": "solana-yorum", "TRX": "tron-yorum", "ADA": "cardano-yorum", "ZEC": "zcash-yorum"}.items()]
 AYRI += [("hisse", "hisse", "abd-hisse-senetleri", YEDEK["hisse"], ".hr[data-ara]"), ("takvim", "takvim", "ekonomi-takvimi", YEDEK["takvim"], ".vt-bizim"), ("para", "para", "paranin-nabzi", "document.querySelector('#miniKart').innerText.length > 4000 && !/ükleniyor/.test(document.querySelector('#miniKart').innerText)", ".hp-skor")]
 AYRI += [("tam-" + k, "", _P[k], _T, ".as-line") for k in ("ndx", "spx", "dxy", "us10y", "oil")] + [("tam-vix", "", "vix-korku-endeksi", _T, ".as-line"), ("tam", "", "piyasa-durumu", _T, ".as-line")]
 RAKAM = """() => { const m = e => e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; const G = [...document.querySelectorAll('#miniKart .mk-gun')], g = G.find(x => /kapanışı/.test(m(x))), t = G.find(x => /beklentimiz/.test(m(x))), o = {};
@@ -117,27 +116,17 @@ async def main():
         try: await sf.wait_for_selector('#miniKart .vt-karne', timeout=25000, state='attached')
         except Exception: pass # karne rozeti yoksa kopya yine yazilir
       await sf.wait_for_timeout(4000)
-      kopya = {}
-      if mod == "bolumler": # donem ve $/TL dugmeleri icin butun gorunumler onceden hazirlanir
-        for para in ("usd", "try"):
-          for don in ("h", "1", "3", "6", "r"):
-            kopya[f"{para}-{don}"] = await sf.evaluate("([p, d]) => { pfParaSec(p); pfDonemSec(d); renderMini(); return document.querySelector('#miniKart .bo-pf').outerHTML; }", [para, don])
-        await sf.evaluate("() => { pfParaSec('usd'); pfDonemSec('h'); renderMini(); }")
       html = await sf.evaluate("() => document.getElementById('miniKart').innerHTML")
       stil = await sf.evaluate(TOPLA)
-      temiz = lambda h: re.sub(r'onclick="pfParaSec\(\'(\w+)\'\)"', r'data-para="\1"', re.sub(r'onclick="pfDonemSec\(\'(\w+)\'\)"', r'data-don="\1"', re.sub(r'onclick="bo3(?:Sec|Grafik)\(\'(\w+)\'\)"', r'data-b3="\1"', h)))
-      if mod == "portfoy": html = re.sub(r' on\w+="[^"]*"', "", html) # tiklamalar canli surum yerine gecince calisir
+      temiz = lambda h: h
       sonuc[mod] = {"html": temiz(html), "css": stil["css"]}
       if mod in ("vitrin", "bolumler"): sonuc[mod]["ycss"] = yazi_css(mod, stil["css"]) # ana sayfada duz yazi olarak duran bolumler (araclar/veri.js tazeler)
-      if mod == "bolumler": sonuc[mod]["b3"] = await sf.evaluate("() => Object.fromEntries(PF_SECIM.map(p => [p.k, bo3PenL(p.k)]))") # uc portfoyun grafik penceresi (veri.js acar)
-      if mod == "portfoy": sonuc[mod]["canli"] = ".pf-svg" # canli surumde bu gorununce kopya yerini ona birakir
       # emniyet: kopya, asliyla ayni boyda gorunmuyorsa (stil bozulduysa) yayina cikmaz; eski saglam kopya kalir
       asil = await sf.evaluate("() => Math.round(document.getElementById('miniKart').getBoundingClientRect().height)")
       dn = await ctx.new_page(); await dn.set_content("<body style='margin:0'><div id='k'></div></body>")
       boy = await dn.evaluate("""([h, c]) => { const k = document.getElementById('k'), S = k.attachShadow({ mode: 'open' }); S.innerHTML = '<style>' + c + '</style><div id="miniKart">' + h + '</div>'; return Math.round(k.getBoundingClientRect().height); }""", [sonuc[mod]["html"], sonuc[mod]["css"]])
       await dn.close(); print("boy", mod, asil, boy)
       if asil < 40 or abs(boy - asil) > max(120, asil * 0.2): sys.exit(f"{mod}: kopyanin boyu asliyla uyusmuyor ({asil} / {boy}), yazilmadi")
-      if kopya: sonuc[mod]["pf"] = {k: temiz(v) for k, v in kopya.items()}
       await sf.close()
     yol = os.path.join(KOK, "hazir", "yedek.json")
     try: ydk = json.load(open(yol, encoding="utf-8"))
