@@ -1,7 +1,7 @@
 /* PiyasaYorum özet parçası v3 — Hostinger kutusuna konan kısa koddan çağrılır.
    İçerik ozet.json'dan gelir; görünüm bu dosyadan yönetilir (Hostinger'da kod değiştirmeye gerek kalmaz).
    Kullanım: <div id="o"></div><script src="https://piyasayorum.github.io/pano/araclar/ozet.js" data-v="spx" data-b="seviye"></script>
-   data-b: seviye | sss (tüm sorular, açılır) | ne_olur | ne_kadar | nedir */
+   data-b: seviye | isaret (yalnız Dipten Dönüş Göstergesi) | sss (tüm sorular, açılır) | ne_olur | ne_kadar | nedir */
 (function () {
   var sc = document.currentScript, V = sc.getAttribute("data-v") || "ndx", B = sc.getAttribute("data-b") || "seviye";
   var el = document.getElementById("o") || (function () { var d = document.createElement("div"); d.id = "o"; sc.parentNode.insertBefore(d, sc); return d; })();
@@ -82,6 +82,12 @@
   function hNot() { /* 28 Aralık: haftalık tahmin süresi pazar 23:59 TSİ'de dolar; hafta içinde "kapandı, önümüzdeki haftaya yaz" denir */
     var t = new Date(Date.now() + 108e5), d = t.getUTCDay(), A = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"], p = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + (d === 0 ? 1 : 8 - d))), c = new Date(+p + 4 * 864e5), k = Math.max(0, +p - 108e5 - Date.now()), gun = Math.floor(k / 864e5), sa = Math.floor(k % 864e5 / 36e5), h = p.getUTCDate() + (p.getUTCMonth() !== c.getUTCMonth() ? " " + A[p.getUTCMonth()] : "") + "–" + c.getUTCDate() + " " + A[c.getUTCMonth()];
     return "⏰ " + (d >= 1 && d <= 5 ? "Bu haftanın tahminleri pazar gecesi kapandı. Kaçırdıysan üzülme, önümüzdeki hafta (" + h + ") için şimdiden yazabilirsin. " : "Önümüzdeki hafta: " + h + ". ") + "Kalan süre: <b>" + (gun ? gun + " gün " : "") + sa + " saat</b>."; }
+  if (B === "isaret") { /* 31 Aralık: yalnız Dipten Dönüş Göstergesi; Paranın Nabzı'ndaki pencere açar */
+    css.textContent += '.is{margin-top:0}.is h2{display:none}'; /* başlık pencerenin üstünde yazıyor */
+    el.innerHTML = '<div id="is"><div class="c"><p>Gösterge yükleniyor…</p></div></div>'; ikili(); setInterval(boy, 400);
+    setTimeout(function () { if (!el.querySelector(".is")) el.innerHTML = '<div class="c"><p>Gösterge şu an açılamadı. <a href="/nasdaq-us-tech-100" target="_top" style="color:#c5a059;font-weight:700">Nasdaq sayfasında aç →</a></p></div>'; }, 12000);
+    return;
+  }
   fetch("https://piyasayorum.github.io/pano/ozet.json?t=" + Math.floor(Date.now() / 300000), { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (j) {
